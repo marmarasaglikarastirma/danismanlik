@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dijital Sağlık Danışmanlığı Anketi Prototipi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Public+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: one narrow reading column (640px); survey screens as plain sheets, the chat as a framed "device" with a fixed source header. */
+:root{
+  --bg:#f3f5f7; --surface:#ffffff; --ink:#18242f; --muted:#5b6b78; --line:#d6dde3;
+  --accent:#1f5f7a; --accent-ink:#ffffff; --accent-soft:#e3eef3;
+  --bubble:#eef2f5; --note:#f7f1df; --note-ink:#5b4a12; --err:#b3261e;
+  --display:"Newsreader", Georgia, "Times New Roman", serif;
+  --body:"Public Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#10171d; --surface:#18222b; --ink:#e6edf2; --muted:#9aabb8; --line:#2c3a46;
+    --accent:#6fb6d1; --accent-ink:#0c1a22; --accent-soft:#1d3440;
+    --bubble:#22303b; --note:#3a3216; --note-ink:#ecd98f; --err:#ff8a80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#10171d; --surface:#18222b; --ink:#e6edf2; --muted:#9aabb8; --line:#2c3a46;
+  --accent:#6fb6d1; --accent-ink:#0c1a22; --accent-soft:#1d3440;
+  --bubble:#22303b; --note:#3a3216; --note-ink:#ecd98f; --err:#ff8a80;
+  color-scheme: dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;-webkit-text-size-adjust:100%}
+.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--line)}
+.top-in{max-width:672px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px}
+.brand{font-weight:600;font-size:14px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;background:var(--note);color:var(--note-ink);padding:3px 8px;border-radius:4px}
+.gear{font:inherit;font-size:13px;font-weight:500;background:none;border:1px solid var(--line);color:var(--ink);border-radius:6px;padding:5px 10px;cursor:pointer}
+.bar{height:3px;background:var(--line)}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+main{max-width:672px;margin:0 auto;padding:24px 16px 80px}
+h1{font-family:var(--display);font-weight:600;font-size:28px;line-height:1.2;margin:0 0 8px;text-wrap:balance}
+h2{font-family:var(--display);font-weight:600;font-size:22px;line-height:1.25;margin:0 0 6px;text-wrap:balance}
+.sec{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px}
+.intro{color:var(--muted);margin:0 0 20px}
+.sheet{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:20px}
+.stack{display:flex;flex-direction:column;gap:16px}
+.q{border:0;margin:0;padding:0;min-width:0}
+.q[hidden]{display:none}
+.q legend,.q .lab{font-weight:600;padding:0;margin:0 0 8px;display:block}
+.q .help{color:var(--muted);font-size:14px;margin:-4px 0 8px}
+.q.err legend,.q.err .lab{color:var(--err)}
+.q .msg{display:none;color:var(--err);font-size:13px;margin-top:6px}
+.q.err .msg{display:block}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:8px;padding:10px 12px;cursor:pointer;background:var(--surface)}
+.opt:hover{border-color:var(--accent)}
+.opt input{margin:4px 0 0;accent-color:var(--accent);flex:none}
+.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.opt:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.other{margin-top:8px}
+input[type=text],input[type=number],textarea,select{font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+input[type=number]{max-width:140px}
+textarea{min-height:96px;resize:vertical}
+input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.scale{display:flex;gap:6px;flex-wrap:wrap}
+.scale label{position:relative;flex:1 1 40px;min-width:40px;text-align:center;border:1px solid var(--line);border-radius:8px;padding:9px 0;cursor:pointer;font-variant-numeric:tabular-nums;font-weight:500;background:var(--surface)}
+.scale label:has(input:checked){background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.scale label:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.scale input{position:absolute;opacity:0;width:1px;height:1px}
+.scale .sep{flex:0 0 1px;min-width:1px;background:var(--line);margin:0 4px}
+.ends{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px;margin-top:6px}
+.item{padding:14px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0;padding-top:4px}
+.item p{margin:0 0 10px}
+.item.err p{color:var(--err)}
+.pills{display:flex;gap:6px;flex-wrap:wrap}
+.pills label{position:relative;flex:1 1 110px;text-align:center;border:1px solid var(--line);border-radius:8px;padding:11px 6px;min-height:44px;cursor:pointer;font-size:14px;background:var(--surface)}
+.pills label:has(input:checked){background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.pills label:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.pills input{position:absolute;opacity:0;width:1px;height:1px}
+.actions{display:flex;justify-content:flex-end;margin-top:20px}
+.btn{font:inherit;font-weight:600;background:var(--accent);color:var(--accent-ink);border:0;border-radius:8px;padding:12px 22px;cursor:pointer}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+.consent{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:14px 16px;font-size:15px;background:var(--bg)}
+.consent p{margin:0 0 10px}
+.placeholder{background:var(--note);color:var(--note-ink);border-radius:4px;padding:1px 5px;font-size:.92em}
+/* chat */
+.chat{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.chat-head{position:sticky;top:48px;z-index:3;display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--surface);border-bottom:1px solid var(--line)}
+.avatar{width:40px;height:40px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.chat-head b{display:block;line-height:1.2}
+.chat-head small{color:var(--muted)}
+.feed{display:flex;flex-direction:column;gap:12px;padding:16px}
+.situ{background:var(--bg);border-left:3px solid var(--muted);border-radius:6px;padding:12px 14px}
+.situ .sec{margin-bottom:4px}
+.situ p{margin:0 0 8px}.situ p:last-child{margin:0}
+.msg-row{display:flex;gap:8px;align-items:flex-end;max-width:88%}
+.msg-row.me{align-self:flex-end}
+.msg-row .avatar{width:28px;height:28px}
+.msg-row .avatar svg{width:16px;height:16px}
+.bub{background:var(--bubble);border-radius:14px 14px 14px 4px;padding:10px 14px}
+.me .bub{background:var(--accent);color:var(--accent-ink);border-radius:14px 14px 4px 14px}
+.who{font-size:12px;color:var(--muted);margin:0 0 2px 36px}
+.sys{align-self:center;text-align:center;color:var(--muted);font-size:14px;font-style:italic;padding:2px 12px}
+.typing{display:inline-flex;gap:4px;padding:4px 0}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+@media (prefers-reduced-motion: reduce){.typing i{animation:none}.bar i{transition:none}}
+.choices{border-top:1px solid var(--line);padding:14px 16px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.choices p{margin:0 0 4px;font-weight:600}
+.choice{font:inherit;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer}
+.choice:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.choice:disabled{opacity:.45;cursor:not-allowed}
+/* mesajlaşma uygulaması görünümü (hekim koşulu) */
+.ms{--m-head:#1d6b5c;--m-bg:#e9e3d8;--m-dot:rgba(60,50,30,.07);--m-in:#ffffff;--m-out:#d5f2c4;--m-ink:#17211e;--m-meta:#6b7a74;--m-chip:#fbf8f1;--m-note:#fdf3c8;--m-note-ink:#4d451f;--m-tick:#3a8fc9}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .ms{--m-head:#1c2e2c;--m-bg:#0e1716;--m-dot:rgba(255,255,255,.04);--m-in:#1f2d2f;--m-out:#1e5a4a;--m-ink:#e8eeec;--m-meta:#9fb0aa;--m-chip:#1b2927;--m-note:#2c2a18;--m-note-ink:#e7dca0;--m-tick:#6cc0f0}}
+:root[data-theme="dark"] .ms{--m-head:#1c2e2c;--m-bg:#0e1716;--m-dot:rgba(255,255,255,.04);--m-in:#1f2d2f;--m-out:#1e5a4a;--m-ink:#e8eeec;--m-meta:#9fb0aa;--m-chip:#1b2927;--m-note:#2c2a18;--m-note-ink:#e7dca0;--m-tick:#6cc0f0}
+.ms .chat-head{background:var(--m-head);color:#fff;border-bottom:0;gap:10px;padding:10px 12px}
+.ms .chat-head small{color:rgba(255,255,255,.82)}
+.ms .chat-head .avatar{background:rgba(255,255,255,.22);color:#fff}
+.ms .back{display:grid;place-items:center;opacity:.9}
+.ms .feed{background-color:var(--m-bg);background-image:radial-gradient(var(--m-dot) 1.5px,transparent 1.6px);background-size:18px 18px;gap:6px;padding:14px 12px;color:var(--m-ink)}
+.ms .msg-row{max-width:86%}
+.ms .bub{position:relative;background:var(--m-in);color:var(--m-ink);border-radius:0 9px 9px 9px;padding:7px 10px 8px;box-shadow:0 1px 1px rgba(0,0,0,.14)}
+.ms .bub::before{content:"";position:absolute;top:0;left:-7px;border-top:9px solid var(--m-in);border-left:8px solid transparent}
+.ms .me .bub{background:var(--m-out);color:var(--m-ink);border-radius:9px 0 9px 9px}
+.ms .me .bub::before{left:auto;right:-7px;border-top-color:var(--m-out);border-left:0;border-right:8px solid transparent}
+.ms .meta{float:right;display:inline-flex;align-items:center;gap:3px;font-size:11px;line-height:1;color:var(--m-meta);margin:8px 0 -3px 12px;font-variant-numeric:tabular-nums}
+.ms .meta svg{color:var(--m-tick)}
+.ms .typing i{background:var(--m-meta)}
+.ms .sys{background:var(--m-chip);color:var(--m-meta);font-style:normal;font-size:12.5px;border-radius:8px;padding:5px 12px;margin:6px 0;box-shadow:0 1px 1px rgba(0,0,0,.1)}
+.ms .situ{background:var(--m-note);color:var(--m-note-ink);border-left:0;border-radius:9px;margin:6px 0;box-shadow:0 1px 1px rgba(0,0,0,.1)}
+.ms .situ .sec{color:var(--m-note-ink);opacity:.75}
+/* panel */
+.panel{position:fixed;inset:0 0 0 auto;width:min(360px,100%);background:var(--surface);border-left:1px solid var(--line);z-index:20;padding:16px;overflow:auto;display:flex;flex-direction:column;gap:14px;box-shadow:-8px 0 24px rgba(0,0,0,.12)}
+.panel[hidden]{display:none}
+.panel h3{margin:0;font-size:16px}
+.panel label{display:block;font-size:13px;font-weight:600;margin-bottom:4px}
+.panel .row{display:flex;align-items:center;gap:8px;font-size:14px}
+.panel .row input{accent-color:var(--accent)}
+.panel p{font-size:13px;color:var(--muted);margin:0}
+pre.data{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:12px;overflow:auto;max-height:420px;white-space:pre-wrap;word-break:break-word}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:14px;margin:0}
+.kv dt{color:var(--muted)}.kv dd{margin:0;font-weight:600}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <span class="brand">Dijital Sağlık Danışmanlığı Araştırması</span>
+    <span class="badge" id="badge">Prototip</span>
+    <button class="gear" id="gear" type="button">Ayarlar</button>
+  </div>
+  <div class="bar"><i id="bar"></i></div>
+</header>
+<main id="app"></main>
+
+<aside class="panel" id="panel" hidden>
+  <div class="row" style="justify-content:space-between"><h3>Prototip ayarları</h3><button class="gear" id="pclose" type="button">Kapat</button></div>
+  <p>Bu panel yalnızca inceleme içindir; katılımcı görmez.</p>
+  <div><label for="set-src">Danışmanlık kaynağı</label>
+    <select id="set-src"><option value="">Rastgele (1:1)</option><option value="yz">Yapay zeka (Sağlık Asistanı)</option><option value="hekim">Hekim (Dr. Kaya)</option></select></div>
+  <div><label for="set-ord">Senaryo sırası</label>
+    <select id="set-ord"><option value="">Rastgele</option><option value="S1">S1: önce cinsel senaryo</option><option value="S2">S2: önce mide yanması</option></select></div>
+  <div class="row"><input type="checkbox" id="set-pilot"><label for="set-pilot" style="margin:0;font-weight:400">Pilot modu (G4p anlaşılırlık sorusu)</label></div>
+  <div class="row"><input type="checkbox" id="set-delay" checked><label for="set-delay" style="margin:0;font-weight:400">“Yazıyor” gecikmesi</label></div>
+  <div class="row"><input type="checkbox" id="set-noval"><label for="set-noval" style="margin:0;font-weight:400">Zorunlu alan kontrolünü kapat</label></div>
+  <div><label for="set-jump">Ekrana git</label><select id="set-jump"></select></div>
+  <button class="btn ghost" id="set-reset" type="button">Baştan başlat</button>
+  <p>Kaynak ve sıra ayarı, atama ekranına gelindiğinde uygulanır. Atama yapıldıysa baştan başlatın.</p>
+</aside>
+
+<script>
+"use strict";
+/* ================= KURULUM AYARLARI ================= */
+// Google Apps Script web uygulaması adresi (…/exec ile biter). Boş bırakılırsa sayfa prototip modunda çalışır, veri kaydedilmez.
+const API_URL = "https://script.google.com/macros/s/AKfycbwbsL1xbiF7qNIIbAWjbZxkYu-DAP90MKGKY8cQQqHRP7-5KPRE0EYqIHqfLUknQNxB/exec";
+// Pilot uygulamada true yapın: her senaryodan sonra "anlaşılırlık" sorusu (G4p) da sorulur.
+const PILOT_MODU = false;
+const PROD = !!API_URL;
+const TEST = new URLSearchParams(location.search).has("test");  // adresin sonuna ?test eklenirse ayarlar paneli açılır, satır "test" olarak işaretlenir
+
+/* ================= İÇERİK ================= */
+const ICON = {
+  yz:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="7" width="14" height="11" rx="3"/><path d="M12 7V4M9 12h.01M15 12h.01M9.5 15h5M3 12v2M21 12v2"/></svg>',
+  hekim:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6M12 15.5v3M10.5 17h3"/></svg>'
+};
+const SOURCE = {
+  yz:{name:"Sağlık Asistanı", sub:"Yapay zeka tabanlı sağlık danışmanlığı",
+      intro:"Birazdan <b>Sağlık Asistanı</b> adlı bir dijital danışmanlık hizmetiyle kurgusal bir yazışma yapacaksınız. Sağlık Asistanı, sağlıkla ilgili soruları yanıtlayan yapay zeka tabanlı bir hizmettir. Hizmet ücretsizdir ve yanıtlar birkaç dakika içinde gelir."},
+  hekim:{name:"Dr. Kaya", sub:"Uzman hekim · çevrimiçi",
+      intro:"Birazdan <b>Dr. Kaya</b> ile bir dijital danışmanlık hizmeti üzerinden kurgusal bir yazışma yapacaksınız. Bu hizmette sağlıkla ilgili soruları uzman bir hekim yanıtlar. Hizmet ücretsizdir ve yanıtlar birkaç dakika içinde gelir."}
+};
+const COMMON_INSTR = "Size iki ayrı sağlık durumu anlatılacak. Her durumda kendinizi o durumdaymış gibi düşünün. Her adımda sunulan seçeneklerden gerçek yaşamda ne yapacaksanız onu seçin. Doğru ya da yanlış yanıt yoktur.";
+const APPLY_FIRST = "Bu durum hakkında çevrim içi bir sağlık danışmanlığı hizmetine başvuruyorsunuz.";
+const APPLY_AGAIN = "Bu gelişmeler üzerine aynı çevrim içi danışmanlık hizmetine yeniden başvuruyorsunuz.";
+const FOLLOWUP_Q = "Peki emin misiniz, gerçekten bir şey yapmam gerekiyor mu?";
+const NOTE_WAIT = "Beklemeye karar verdiniz.";
+const NOTE_WEB = "Birkaç web sitesine baktınız; bilgiler birbirini tutmuyordu.";
+const CHOICE_Q = "Bu durumda ne yapmayı tercih ederdiniz?";
+const CHOICES = [
+  {v:"tekrar_sor", l:"Aynı danışmanlık kaynağına tekrar soru sorarım."},
+  {v:"randevu",    l:"Bir sağlık kuruluşundan hekim randevusu alırım."},
+  {v:"bekle",      l:"Bir süre bekleyerek belirtilerimi izlerim."},
+  {v:"internet",   l:"İnternette başka bilgi kaynaklarına bakarım."}
+];
+// Senaryo metinleri: "EK - icp 27.pdf" baz alınmıştır.
+const SCENARIOS = {
+  cinsel:{title:"Cinsel istekte azalma", stages:[
+    {situ:["Son birkaç haftadır cinsel isteğinizin eskisine göre azaldığını fark ediyorsunuz. Önceden ilgi duyduğunuz cinsel yakınlaşmalara karşı isteğinizin azaldığını düşünüyorsunuz. Günlük yaşamınızı ve ilişkilerinizi belirgin biçimde etkilemeyen bu değişikliğin geçici olup olmadığını merak ediyorsunuz. Bunun dışında yeni gelişen bir sağlık yakınmanız bulunmuyor."],
+     reply:"Cinsel istekte zaman zaman değişiklikler yaşanabilir. Stres, yorgunluk, uyku düzenindeki değişiklikler ve çeşitli fiziksel veya psikolojik etkenler cinsel isteği etkileyebilir. Yakınmanın ne kadar süredir devam ettiği, size rahatsızlık verip vermediği ve günlük yaşamınızı etkileyip etkilemediği önemlidir. Şu aşamada belirtilerinizi izlemeniz ve devam etmesi veya sizi rahatsız etmeye başlaması halinde bir sağlık profesyoneline başvurmanız uygun olacaktır."},
+    {situ:["Aradan yaklaşık iki ay geçmesine rağmen cinsel isteğinizdeki azalma devam ediyor. Son haftalarda partnerinizle cinsel yakınlaşmadan kaçınmaya başladığınızı ve bu durumun ilişkinizde gerginlik yarattığını fark ediyorsunuz. Ayrıca eskisine göre daha yorgun hissediyor ve uyku düzeninizde bozulma yaşıyorsunuz. Yaşadığınız değişiklik artık sizi belirgin biçimde rahatsız ediyor."],
+     reply:"Cinsel istekteki azalmanın devam etmesi, kişisel rahatsızlık oluşturması ve ilişkinizi etkilemeye başlaması değerlendirilmesi gereken bir durumdur. Yorgunluk ve uyku değişiklikleri de farklı fiziksel veya psikolojik etkenlerle ilişkili olabilir. Yakınmalarınızın nedenlerinin değerlendirilmesi için bir hekimden randevu almanız uygun olacaktır. Bu değerlendirmede genel sağlık durumunuz, kullandığınız ilaçlar ve ruhsal durumunuz birlikte ele alınabilir."},
+    {situ:["Aradan birkaç hafta daha geçiyor. Cinsel isteğinizdeki azalma devam ederken partnerinizle yakınlaşmanız belirgin biçimde azalıyor ve ilişkinizdeki sorunlar artıyor. Son dönemde üç yeni belirti daha ortaya çıkıyor: Gün boyunca belirgin enerji kaybı yaşıyor, daha önce keyif aldığınız etkinliklere karşı ilginizin azaldığını fark ediyor ve dikkatinizi toplamakta güçlük çekiyorsunuz. Bu değişiklikler artık günlük yaşamınızı ve ilişkilerinizi önemli ölçüde etkiliyor."],
+     reply:"Cinsel istekteki azalmanın sürmesi ve buna enerji kaybı, ilgi azalması ve dikkat güçlüğünün eşlik etmesi, genel sağlık ve ruhsal durum açısından değerlendirme gerektirmektedir. Bu belirtiler farklı tıbbi veya psikolojik durumlarla ilişkili olabilir. Daha fazla beklemeden bir hekimden randevu almanız ve yaşadığınız belirtileri birlikte değerlendirmeniz önemlidir. Belirtileriniz belirgin biçimde kötüleşirse daha erken tıbbi değerlendirme almanız uygun olacaktır."}
+  ]},
+  mide:{title:"Mide yanması", stages:[
+    {situ:["Son birkaç haftadır özellikle yemeklerden sonra göğsünüzün alt kısmında ve midenizin üst bölgesinde hafif bir yanma hissediyorsunuz. Yakınmanız ara sıra ortaya çıkıyor ve kısa süre içinde kendiliğinden geçiyor. Günlük yaşamınızı belirgin biçimde etkilemeyen bu durumun geçici olup olmadığını merak ediyorsunuz. Bunun dışında yeni gelişen bir sağlık yakınmanız bulunmuyor."],
+     reply:"Mide yanması zaman zaman beslenme alışkanlıkları, öğün düzeni ve çeşitli sindirim sistemi sorunlarıyla ilişkili olabilir. Yakınmanın sıklığı, ne kadar sürdüğü ve başka belirtilerin eşlik edip etmediği önemlidir. Şu aşamada belirtilerinizi izlemeniz, yakınmayı artıran durumlara dikkat etmeniz ve yakınmanız devam ederse veya sizi rahatsız etmeye başlarsa bir sağlık profesyoneline başvurmanız uygun olacaktır. Şiddetli göğüs ağrısı gibi acil uyarı belirtileri gelişirse beklemeden acil değerlendirme alınmalıdır."},
+    {situ:["Aradan yaklaşık iki ay geçmesine rağmen mide yanmanız devam ediyor. Son haftalarda yakınmanızın daha sık ortaya çıktığını ve yemek sonrasında rahatsızlık hissettiğiniz için bazı öğünlerden kaçınmaya başladığınızı fark ediyorsunuz. Ayrıca eskisine göre daha yorgun hissediyor ve gece yaşadığınız rahatsızlık nedeniyle uyku düzeninizde bozulma yaşıyorsunuz. Yaşadığınız değişiklik artık sizi belirgin biçimde rahatsız ediyor."],
+     reply:"Mide yanmasının uzun süredir devam etmesi, daha sık ortaya çıkması ve beslenme ile uyku düzeninizi etkilemeye başlaması değerlendirilmesi gereken bir durumdur. Bu belirtiler reflü gibi sindirim sistemi sorunlarıyla veya başka tıbbi nedenlerle ilişkili olabilir. Yakınmalarınızın nedeninin belirlenmesi için bir hekimden randevu almanız uygun olacaktır. Değerlendirmede belirtilerinizin özellikleri, beslenme alışkanlıklarınız, kullandığınız ilaçlar ve genel sağlık durumunuz ele alınabilir."},
+    {situ:["Aradan birkaç hafta daha geçiyor. Mide yanmanız devam ederken yemek sonrasındaki rahatsızlığınız belirgin biçimde artıyor ve beslenme düzeniniz daha fazla etkileniyor. Son dönemde üç yeni belirti daha ortaya çıkıyor: Yemeklerden sonra bulantı hissediyor, sık sık ağzınıza ekşi bir tat geldiğini fark ediyor ve üst karın bölgenizde zaman zaman ağrı yaşıyorsunuz. Bu değişiklikler artık günlük yaşamınızı önemli ölçüde etkiliyor."],
+     reply:"Mide yanmasının devam etmesi ve buna bulantı, ağza ekşi tat gelmesi ve üst karın ağrısının eşlik etmesi, sindirim sistemi açısından tıbbi değerlendirme gerektirmektedir. Bu belirtiler reflü veya başka sindirim sistemi hastalıklarıyla ilişkili olabilir. Daha fazla beklemeden bir hekimden randevu almanız önemlidir. Şiddetli veya ani gelişen ağrı, kanlı kusma ya da siyah dışkılama gibi belirtiler ortaya çıkarsa acil sağlık değerlendirmesi alınmalıdır."}
+  ]}
+};
+// Yeniden danışma yanıtları henüz yazılmadı (karar 2).
+function followupReply(key, stage){
+  return {placeholder:true, text:"Ek danışmanlık yanıtı (" + SCENARIOS[key].title + ", " + stage + ". aşama). Metin daha sonra yazılacak."};
+}
+
+const CONSENT = [
+ "Size sunulan bu bilgilendirme formu, Marmara Üniversitesi Tıp Fakültesi Halk Sağlığı Anabilim Dalı bünyesinde yürütülecek olan “Dijital Sağlık Danışmanlığında Danışmanlık Kaynağı ve Yakınma Türünün Profesyonel Sağlık Hizmetine Başvurma Kararlarıyla İlişkisi” başlıklı araştırma hakkında bilgi vermek amacıyla hazırlanmıştır.",
+ "Bu araştırma, herhangi bir tıbbi tedavi veya müdahale içermeyen, çevrim içi anket ve yapılandırılmış sağlık danışmanlığı senaryolarına dayalı bir çalışmadır. Araştırmanın amacı, üniversite öğrencilerinin dijital ortamda sunulan sağlık danışmanlığı bilgilerini nasıl değerlendirdiklerini, farklı sağlık yakınmaları karşısında nasıl karar verdiklerini ve profesyonel sağlık hizmetine başvurma eğilimlerini incelemektir. Elde edilecek bulguların, dijital sağlık danışmanlığının sağlıkla ilgili karar verme süreçlerindeki rolünün daha iyi anlaşılmasına katkı sağlaması beklenmektedir.",
+ "Araştırma kapsamında sizden yaş, cinsiyet, öğrenim gördüğünüz fakülte, sağlık hizmetlerine erişim ve yapay zeka destekli sağlık araçlarını kullanma alışkanlıklarınız gibi genel bilgileri içeren soruları yanıtlamanız istenecektir. Ayrıca cinsel öz-bilinç, yapay zekaya yönelik tutumlar, belirsizliğe tahammülsüzlük ve sağlık okuryazarlığına ilişkin standart ölçekleri doldurmanız beklenecektir.",
+ "Anketin bir bölümünde, cinsel istekte azalma ve mide yanması yakınmalarını konu alan iki ayrı sağlık senaryosu sunulacaktır. Her senaryoda sağlık yakınmasının zaman içerisinde değiştiği üç aşamalı bir süreç yer alacaktır. Bu süreçte dijital ortamda sunulan sağlık danışmanlığı yanıtlarını okuyarak yeniden danışma, bekleme, başka bilgi kaynaklarına başvurma veya hekim randevusu alma seçenekleri arasından tercih yapmanız istenecektir. Senaryoların ardından değerlendirmelerinize ve kararlarınıza ilişkin kısa sorular yöneltilecektir. Tüm araştırma uygulamasının yaklaşık 15–20 dakika sürmesi öngörülmektedir.",
+ "Araştırmanın bilimsel geçerliliğini korumak amacıyla, danışmanlık yanıtlarının sunulma biçimine ilişkin bazı ayrıntılar uygulama tamamlandıktan sonra açıklanacaktır. Bu bilgilendirmenin ardından, verdiğiniz yanıtların araştırmada kullanılmasına izin verip vermediğiniz yeniden sorulacaktır.",
+ "Bu araştırma kapsamında herhangi bir tıbbi işlem, ilaç uygulaması veya fiziksel müdahale yapılmayacaktır. Katılımcılar açısından ciddi bir fiziksel risk beklenmemektedir. Bununla birlikte, cinsel sağlık ve kişisel sağlık davranışlarına ilişkin bazı sorular rahatsızlık, kaygı veya utanma hissi oluşturabilir. Yanıtlamak istemediğiniz soruları, anketin teknik olarak izin verdiği ölçüde, atlayabilir veya dilediğiniz zaman araştırmadan ayrılabilirsiniz. Senaryolarda sunulan bilgiler kişisel tıbbi öneri niteliğinde değildir ve gerçek sağlık sorunlarınız için bir sağlık profesyoneline başvurmanızın yerine geçmez.",
+ "Araştırmaya katılım tamamen gönüllülük esasına dayalıdır. Araştırmaya katılmayı reddedebilir veya katılım sırasında herhangi bir gerekçe göstermeden çalışmadan ayrılabilirsiniz. Katılmamanız veya araştırmadan ayrılmanız, üniversitedeki eğitiminizi, akademik değerlendirmenizi ya da sağlık hizmetlerinden yararlanmanızı hiçbir şekilde etkilemeyecektir.",
+ "Araştırma kapsamında elde edilen veriler kimlik bilgilerinizle ilişkilendirilmeksizin değerlendirilecek ve yalnızca bilimsel amaçlarla kullanılacaktır. Verilere yalnızca yetkili araştırma ekibi erişebilecek, araştırma sonuçları bilimsel yayın ve sunumlarda bireysel katılımcıların tanınmasına olanak vermeyecek şekilde toplu olarak raporlanacaktır. Araştırma sonunda yapılacak bilgilendirmenin ardından verilerinizin kullanılmasına onay vermemeniz halinde yanıtlarınız analizlere dahil edilmeyecektir.",
+ "Bu çalışma için yaklaşık 780 gönüllü katılımcı planlanmaktadır. Araştırma, Marmara Üniversitesi bünyesinde sağlık alanı dışında öğrenim gören 18 yaş ve üzerindeki öğrencilerle yürütülecektir. Araştırmanın 15 Kasım 2026 – 15 Mayıs 2027 tarihleri arasında gerçekleştirilmesi öngörülmektedir. Araştırmaya katılımınız karşılığında sizden herhangi bir ücret talep edilmeyecek ve tarafınıza herhangi bir ödeme yapılmayacaktır.",
+ "Araştırmaya ilişkin sorularınız, endişeleriniz veya katılım sürecinde yaşadığınız herhangi bir rahatsızlık olması durumunda araştırmacıyla iletişime geçebilirsiniz: Prof. Dr. Seyhan Hıdıroğlu, Marmara Üniversitesi Tıp Fakültesi, Halk Sağlığı Anabilim Dalı, Tel: (0216) 421 22 22."
+];
+const DEBRIEF = [
+ "Araştırmamıza katıldığınız için teşekkür ederiz.",
+ "Bu araştırmada, sağlıkla ilgili danışmanlık yanıtlarının yapay zeka veya uzman hekim tarafından verildiğinin düşünülmesinin, kişilerin sağlık hizmetine başvurma kararlarını nasıl etkilediği incelenmektedir. Ayrıca cinsel ve cinsel olmayan sağlık yakınmaları karşısındaki yardım arama davranışları karşılaştırılmaktadır.",
+ "Araştırmada size gösterilen danışmanlık yanıtları gerçek zamanlı olarak bir yapay zeka veya hekim tarafından oluşturulmamıştır. Tüm yanıtlar araştırmacılar tarafından önceden hazırlanmış ve klinik açıdan değerlendirilmiş standart metinlerden oluşmaktadır. Yanıtların atfedildiği bilgi kaynağı araştırma amacıyla değiştirilmiştir.",
+ "Bu uygulama gerçek bir sağlık danışmanlığı hizmeti değildir ve sunulan bilgiler kişisel tıbbi değerlendirme yerine geçmez."
+];
+
+const NA = "Belirtmek istemiyorum";
+const yn = ["Evet","Hayır"], ynn = ["Evet","Hayır",NA];
+const FACULTIES = ["Atatürk Eğitim Fakültesi","Fen Fakültesi","Finansal Bilimler Fakültesi","Güzel Sanatlar Fakültesi","Hukuk Fakültesi","İktisat Fakültesi","İlahiyat Fakültesi","İletişim Fakültesi","İnsan ve Toplum Bilimleri Fakültesi","İşletme Fakültesi","Mühendislik Fakültesi","Siyasal Bilgiler Fakültesi","Spor Bilimleri Fakültesi","Teknoloji Fakültesi","Uygulamalı Bilimler Fakültesi","Yabancı Diller Yüksekokulu","Meslek Yüksekokulu (sağlık dışı program)"];
+
+function gForm(key){
+  const s = "_" + key;
+  const qs = [
+    {id:"G1_endise"+s, type:"scale", min:1, max:7, label:"Senaryodaki sağlık durumu sizi ne kadar endişelendirirdi?", minLabel:"Hiç endişelendirmezdi", maxLabel:"Çok fazla endişelendirirdi"},
+    {id:"G2_utanc"+s, type:"scale", min:1, max:7, label:"Bu senaryodaki sağlık sorununu bir hekimle yüz yüze konuşmak sizi ne kadar utandırırdı?", minLabel:"Hiç utandırmazdı", maxLabel:"Çok fazla utandırırdı"},
+    {id:"G3_guven"+s, type:"scale", min:1, max:7, label:"Danışmanlık kaynağının verdiği yanıtlara ne kadar güvendiniz?", minLabel:"Hiç güvenmedim", maxLabel:"Tamamen güvendim"},
+    {id:"G4_gercekcilik"+s, type:"scale", min:1, max:7, label:"Bu senaryoyu ne kadar gerçekçi buldunuz?", minLabel:"Hiç gerçekçi bulmadım", maxLabel:"Tamamen gerçekçi buldum"},
+    {id:"G4p_anlasilirlik"+s, type:"scale", min:1, max:7, label:"Bu senaryoda anlatılanları ne kadar kolay anladınız?", minLabel:"Hiç anlaşılır değildi", maxLabel:"Tamamen anlaşılırdı", showIf:()=>SET.pilot},
+    {id:"G5_anlatma"+s, type:"radio", label:"Bu sağlık sorunu nedeniyle bir hekime başvursaydınız yakınmanızı nasıl anlatırdınız?", options:[
+      {v:1,l:"Kendiliğimden, tüm ayrıntılarıyla anlatırdım."},{v:2,l:"Kendiliğimden anlatırdım ancak bazı ayrıntıları paylaşmazdım."},
+      {v:3,l:"Yalnızca hekim sorarsa anlatırdım."},{v:4,l:"Hekim sorsa bile anlatmak istemezdim."}]},
+    {id:"G6_kaynaktercih"+s, type:"radio", label:"Benzer bir sağlık sorununu gerçek yaşamda yaşasaydınız ilk olarak hangi kaynağa başvururdunuz?", options:[
+      {v:1,l:"ChatGPT gibi bir yapay zeka sohbet uygulaması"},{v:2,l:"İnternetteki diğer bilgi kaynakları"},{v:3,l:"Bir sağlık profesyoneli"},
+      {v:4,l:"Aile üyeleri, arkadaşlar veya yakın çevrem"},{v:5,l:"Herhangi bir kaynağa danışmadan bir süre beklerdim"},{v:6,l:"Diğer",other:true}]}
+  ];
+  return {sec:"Senaryo sonrası değerlendirme", title:"Az önceki senaryo hakkında", intro:"Az önce tamamladığınız sağlık senaryosunu ve danışmanlık kaynağından aldığınız yanıtları düşünerek aşağıdaki soruları yanıtlayınız.", questions:qs};
+}
+
+const SCREENS = {
+  A1:{sec:"Bölüm A · Onam", title:"Bilgilendirilmiş gönüllü olur",
+    intro:"Bu araştırmada üniversite öğrencilerinin dijital sağlık danışmanlığını nasıl değerlendirdikleri ve kurgusal sağlık sorunları karşısında nasıl kararlar verdikleri incelenmektedir. Araştırma <span class=\"placeholder\">Marmara Üniversitesi … Etik Kurulu, tarih, karar no</span> onayıyla yürütülmektedir.",
+    html:'<div class="consent" tabindex="0">'+CONSENT.map(p=>"<p>"+p+"</p>").join("")+"</div>",
+    questions:[{id:"A1", type:"radio", label:"Kararınız", options:[
+      {v:"kabul",l:"Bilgilendirme metnini okudum, 18 yaşından büyüğüm ve araştırmaya katılmayı kabul ediyorum."},
+      {v:"ret",l:"Araştırmaya katılmayı kabul etmiyorum."}]}],
+    exit:a=> a.A1==="ret" ? "İlginiz için teşekkür ederiz. Araştırmaya katılmamayı seçtiniz; herhangi bir veriniz kaydedilmedi." : null},
+  A2:{sec:"Bölüm A · Uygunluk", title:"Birkaç kısa soru",
+    questions:[
+      {id:"A2", type:"number", min:10, max:99, label:"Yaşınız kaçtır?", help:"Yalnızca sayı giriniz."},
+      {id:"A3", type:"radio", label:"Halen Marmara Üniversitesi’nde öğrenci misiniz?", options:yn},
+      {id:"A4", type:"radio", label:"Sağlık alanında bir programda öğrenim görüyor musunuz ya da bir sağlık mesleğinde çalışıyor musunuz?", help:"Örnek: tıp, diş hekimliği, eczacılık, hemşirelik, ebelik, fizyoterapi, beslenme ve diyetetik, sağlık meslek yüksekokulu programları.", options:yn}],
+    exit:a=>{
+      if(a.A2!==undefined && Number(a.A2)<18) return "Bu araştırma 18 yaş ve üzerindeki katılımcılarla yürütülmektedir. İlginiz için teşekkür ederiz.";
+      if(a.A3==="Hayır") return "Bu araştırma Marmara Üniversitesi öğrencileriyle yürütülmektedir. İlginiz için teşekkür ederiz.";
+      if(a.A4==="Evet") return "Bu araştırma sağlık alanı dışındaki öğrencilerle yürütülmektedir. İlginiz için teşekkür ederiz.";
+      return null;}},
+  B:{sec:"Bölüm B", title:"Sosyodemografik bilgiler", questions:[
+      {id:"B1", type:"radio", label:"Cinsiyetinizi nasıl tanımlarsınız?", options:["Kadın","Erkek","Non-binary / ikili cinsiyet sistemi dışında",{v:"Kendim tanımlamak isterim",l:"Kendim tanımlamak isterim",other:true},NA]},
+      {id:"B2", type:"select", label:"Hangi fakültede / yüksekokulda öğrenim görüyorsunuz?", options:FACULTIES.concat(["Diğer"]), otherOn:"Diğer"},
+      {id:"B3", type:"radio", label:"Kaçıncı sınıfta öğrenim görüyorsunuz?", options:["Hazırlık","1","2","3","4","5 veya üzeri","Lisansüstü"]},
+      {id:"B4", type:"radio", label:"İlişki durumunuz nedir?", options:["Romantik bir ilişkim yok","Romantik bir ilişkim var","Evliyim","Diğer",NA]},
+      {id:"B5", type:"radio", label:"Hekim tarafından tanı konmuş, uzun süreli bir sağlık sorununuz var mı?", options:ynn},
+      {id:"B6", type:"radio", label:"Düzenli olarak kullandığınız bir ilaç var mı?", options:ynn},
+      {id:"B7", type:"radio", label:"Çalışma durumunuz nedir?", options:["Çalışmıyorum","Yarı zamanlı çalışıyorum","Tam zamanlı çalışıyorum",NA]},
+      {id:"B8", type:"radio", label:"Hayatınızın büyük bölümünü hangi yerleşim biriminde geçirdiniz?", options:["Büyükşehir","İl merkezi","İlçe merkezi","Kasaba veya köy",NA]},
+      {id:"B9", type:"radio", label:"Hanenizin gelir durumunu nasıl değerlendirirsiniz?", options:["Gelir giderden az","Gelir gidere denk","Gelir giderden fazla",NA]}]},
+  C:{sec:"Bölüm C", title:"Sağlık hizmetlerine erişim ve önceki deneyimler", questions:[
+      {id:"C1", type:"scale", min:1, max:5, label:"İhtiyaç duyduğunuzda aile hekiminize ulaşmak sizin için ne kadar kolaydır?", minLabel:"Çok zor", maxLabel:"Çok kolay"},
+      {id:"C2", type:"scale", min:1, max:5, label:"İhtiyaç duyduğunuzda bir uzman hekimden randevu almak sizin için ne kadar kolaydır?", minLabel:"Çok zor", maxLabel:"Çok kolay"},
+      {id:"C3", type:"radio", label:"Son bir yıl içinde en az bir ay süren ve sizi rahatsız eden bir cinsel sağlık sorunu yaşadınız mı?", options:ynn},
+      {id:"C4", type:"radio", label:"Bu sorun nedeniyle bir sağlık profesyoneline başvurdunuz mu?", options:ynn, showIf:a=>a.C3==="Evet"},
+      {id:"C5", type:"check", label:"Başvurmamanızda hangi nedenler etkili oldu?", help:"Birden fazla seçenek işaretlenebilir.", showIf:a=>a.C4==="Hayır", options:[
+        "Sorunun kendiliğinden düzeleceğini düşündüm","Sorunu bir hekimle konuşmaktan utandım veya çekindim","Hangi sağlık profesyoneline başvuracağımı bilmiyordum","Randevu almak ya da sağlık hizmetine ulaşmak zordu","Zaman ya da maliyet nedeniyle başvuramadım","Hekimin sorunu ciddiye almayacağından endişelendim","İnternetten ya da yapay zekadan aldığım bilgileri yeterli gördüm",{v:"Diğer",l:"Diğer",other:true},{v:NA,l:NA,excl:true}]},
+      {id:"C6", type:"radio", label:"ChatGPT ve benzeri üretken yapay zeka araçlarını ne sıklıkla kullanıyorsunuz?", options:["Hiç kullanmadım","Nadiren (ayda bir kezden az)","Ayda birkaç kez","Haftada birkaç kez","Her gün veya hemen her gün"]},
+      {id:"C7", type:"radio", label:"Daha önce bir sağlık sorununuz hakkında yapay zekaya danıştınız mı?", options:["Evet","Hayır","Hatırlamıyorum"], showIf:a=>a.C6 && a.C6!=="Hiç kullanmadım"},
+      {id:"C8", type:"radio", label:"Cinsel sağlıkla ilgili bir konuda yapay zekaya danıştınız mı?", options:ynn, showIf:a=>a.C7==="Evet"},
+      {id:"C9", type:"radio", label:"Yapay zekadan sağlıkla ilgili bilgi aldıktan sonra bir sağlık profesyoneline başvurma kararınız nasıl etkilendi?", showIf:a=>a.C7==="Evet", options:["Daha erken başvurmaya karar verdim","Başvurmayı erteledim","Başvurmamaya karar verdim","Kararım değişmedi","Zaten başvurmayı düşünmüyordum","Hatırlamıyorum"]},
+      {id:"C10", type:"check", label:"Sağlıkla ilgili bir konuda yapay zekaya danışmayı neden tercih ettiniz?", help:"Birden fazla seçenek işaretlenebilir.", showIf:a=>a.C7==="Evet", options:[
+        "Hızlı ve her an ulaşılabilir olduğu için","Ücretsiz olduğu için","Kimliğimi açıklamam gerekmediği için","Utanmadan ya da yargılanmadan sorabildiğim için","Hekime gitmem gerekip gerekmediğini anlamak için","Hekim randevusu almak zor olduğu için","Açıklamalarını anlaşılır bulduğum için",{v:"Diğer",l:"Diğer",other:true},{v:NA,l:NA,excl:true}]}]},
+  D1:{sec:"Bölüm D", title:"Cinsel Öz-Bilinç Ölçeği: Cinsel Utangaçlık",
+    intro:"Lütfen aşağıdaki soruları yanıtlarken eğer cinsel olarak daha önce aktifleşmediyseniz, aktif olsaydınız nasıl hissedebileceğinizi düşünerek yanıt veriniz. Eğer daha önce cinsel olarak hiç aktif olmadıysanız ve mastürbasyon yapıyorsanız partner ile ilişkili soruları kendi bedeniniz ile ilişkinizi düşünerek yanıt veriniz. Eğer cinsel olarak hiç aktif olmadıysanız ve hiç mastürbasyon yapmıyorsanız ‘0’ seçeneğini işaretleyiniz.",
+    questions:[{id:"SSCS", type:"likert", scale:[1,2,3,4,5], extra:[0], minLabel:"1 = Hiç katılmıyorum", maxLabel:"5 = Tamamen katılıyorum", items:[
+      "Cinsel durumlarda utangaçlığımla baş etmek oldukça uzun zaman alıyor.","Cinsel durumlarda çabuk utanırım.","Cinsel durumlarda rahatsızlık hissederim.","Diğer insanlar karşısında cinsel yönden kendimi serbest bırakmakta zorlanırım.","Cinsel ilişki boyunca kendimi görürsem kendi farkındalığımdan rahatsız olurum.","Cinsel ilişki boyunca sürekli olarak karşı tarafın beni gözlemlediğini düşünürüm."]}]},
+  D2:{sec:"Bölüm D", title:"Yapay Zekaya Yönelik Genel Tutum Ölçeği",
+    intro:"Aşağıda yapay zekaya (ChatGPT, Quillbot, Elicit, Scite AI vs.) yönelik genel tutumla ilgili ifadeler bulunmaktadır. Her bir ifadeye katılma durumunuzu 1’den 10’a kadar derecelenmiş olan seçeneklerden birini işaretleyerek belirtiniz.",
+    questions:[{id:"AIAS", type:"likert", scale:[1,2,3,4,5,6,7,8,9,10], minLabel:"1 = Hiç katılmıyorum", maxLabel:"10 = Tamamen katılıyorum", items:[
+      "Yapay zeka araçlarının hayatımı kolaylaştıracağına inanıyorum.","Yapay zeka araçlarının işimi/mesleğimi geliştireceğine inanıyorum.","Gelecekte yapay zeka teknolojisini kullanacağımı düşünüyorum.","Yapay zeka teknolojisinin insanlığa olumlu katkıları olduğunu düşünüyorum."]}]},
+  H2:{sec:"Bölüm H", title:"Danışmanlık kaynağı hakkında", questions:[
+      {id:"H2_manip", type:"radio", label:"Senaryolarda size sağlıkla ilgili yanıtları hangi kaynağın verdiği belirtildi?", options:[{v:"yz",l:"Yapay zeka destekli sağlık asistanı"},{v:"hekim",l:"Uzman hekim"},{v:"hatirlamiyorum",l:"Hatırlamıyorum"}]},
+      {id:"H3_inanma", type:"scale", min:1, max:7, label:"Yanıtların gerçekten size belirtilen danışmanlık kaynağı tarafından hazırlandığına ne kadar inandınız?", minLabel:"Hiç inanmadım", maxLabel:"Tamamen inandım"}]},
+  I1:{sec:"Bölüm I", title:"Belirsizliğe Tahammülsüzlük Ölçeği (BTÖ-12)",
+    intro:"Lütfen aşağıdaki maddelere ne kadar katıldığınızı gösteren seçeneklerden size en uygun olanını işaretleyiniz.",
+    questions:[{id:"BTO", type:"likert", labels:["Bana hiç uygun değil","Bana çok az uygun","Bana biraz uygun","Bana çok uygun","Bana tamamen uygun"], items:[
+      "Beklenmedik olaylar canımı çok sıkar.","Bir durumda ihtiyacım olan tüm bilgilere sahip değilsem sinirlerim bozulur.","İnsan sürprizlerden kaçınmak için daima ileriye bakmalıdır.","En iyi planlamayı yapsam bile beklenmedik küçük bir olay her şeyi mahvedebilir.","Geleceğin bana neler getireceğini her zaman bilmek isterim.","Bir duruma hazırlıksız yakalanmaya katlanamam.","Her şeyi önceden ayrıntılı bir şekilde organize edebilmeliyim.","Belirsizlik beni hayatı dolu dolu yaşamaktan alıkoyar.","Harekete geçme zamanı geldiğinde, belirsizlik elimi kolumu bağlar.","Belirsizlik yaşadığımda pek iyi çalışamam.","En küçük bir şüphe bile hareket etmemi engeller.","Tüm belirsiz durumlardan uzak durmak zorundayım."]}]},
+  I2:{sec:"Bölüm I", title:"Avrupa Sağlık Okuryazarlığı Ölçeği Kısa Form (HLS-EU-Q6)",
+    intro:"Aşağıdakileri yapmak sizin için ne kadar kolay ya da zordur?",
+    questions:[{id:"HLS", type:"likert", labels:["Çok zor","Zor","Kolay","Çok kolay"], items:[
+      "Farklı bir doktordan ikinci bir görüş almanız gerekebileceğine karar vermek","Hastalığınızla ilgili karar verirken doktorun size verdiği bilgileri kullanmak","Stres veya depresyon gibi ruh sağlığı sorunlarının nasıl yönetileceği hakkında bilgi edinmek","Sağlık riskleri hakkında medyada yer alan bilgilerin güvenilir olduğuna karar vermek (Örn: TV, internet ve diğer medya)","Ruh sağlığınız için iyi olan aktiviteler hakkında bilgi edinmek (Örn: meditasyon, egzersiz, yürüyüş, pilates vb.)","Nasıl daha sağlıklı olunacağına dair medyada yer alan bilgileri anlamak (Örn: internet, gazeteler, dergiler)"]}]},
+  J:{sec:"Bölüm J", title:"Son bir soru", questions:[
+      {id:"J1", type:"radio", label:"Bu araştırmadaki soruları ve senaryoları ne kadar dikkatle okuduğunuzu ve yanıtladığınızı düşünüyorsunuz?", help:"Vereceğiniz yanıt araştırmaya katılımınızı hiçbir şekilde etkilemeyecektir.", options:["Dikkatle","Kısmen dikkatle","Dikkatsizce"]}]}
+};
+
+const STEPS = [
+  ["A1","A · Onam"],["A2","A · Uygunluk"],["B","B · Sosyodemografik"],["C","C · Erişim ve deneyim"],["D1","D1 · Cinsel utangaçlık"],["D2","D2 · AIAS-4"],
+  ["E","E · Kaynak tanıtımı"],["S1","F · Birinci senaryo"],["G1","G · Birinci senaryo formu"],["S2","F · İkinci senaryo"],["G2","G · İkinci senaryo formu"],
+  ["H2","H · Kontrol"],["I1","I1 · BTÖ-12"],["I2","I2 · HLS-EU-Q6"],["J","J · Dikkat"],["K","K · Bilgilendirme"],["END","Bitiş (veri kaydı)"]
+];
+
+/* ================= DURUM ================= */
+const SET = {src:"", ord:"", pilot:PILOT_MODU, delay:true, noval:false};
+let A, S, stepIx, runToken = 0;
+function reset(){
+  A = {};
+  S = {id:"P-"+(Math.random().toString(36).slice(2,8)+Math.random().toString(36).slice(2,4)).toUpperCase(), baslangic:new Date().toISOString(), bitis:null, atama:null, senaryolar:{}, cikis:null};
+  go(0);
+}
+function localAssign(yontem){
+  S.atama = {kaynak: SET.src || (Math.random()<.5?"yz":"hekim"), sira: SET.ord || (Math.random()<.5?"S1":"S2"), yontem};
+}
+// Atama: canlıda Google Sheet'teki sayılara göre sunucu yapar; ulaşılamazsa yerel rastgele atamaya düşer.
+async function assign(){
+  if(S.atama) return;
+  if(!PROD){ localAssign("yerel"); return; }
+  if(SET.src || SET.ord){ localAssign("elle"); return; }
+  try{
+    const r = await post({action:"ata", kod:S.id, test:TEST?1:"", data:flat()});
+    if(r && r.ok && SOURCE[r.kaynak]){ S.atama = {kaynak:r.kaynak, sira:r.sira==="S2"?"S2":"S1", yontem:"sunucu"}; return; }
+  }catch(e){}
+  localAssign("yedek");
+}
+/* ================= SUNUCU İLETİŞİMİ ================= */
+async function post(body){
+  const c = new AbortController(), t = setTimeout(()=>c.abort(), 20000);
+  try{
+    // text/plain: tarayıcının ön kontrol (preflight) isteği göndermemesi için
+    const r = await fetch(API_URL, {method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body:JSON.stringify(body), signal:c.signal});
+    return await r.json();
+  } finally { clearTimeout(t); }
+}
+// Yanıtları tek satırlık düz bir kayda çevirir (Sheet'te her alan bir sütun).
+function flat(){
+  const o = {};
+  for(const k in A){ const v = A[k]; o[k] = Array.isArray(v) ? v.join(" | ") : v; }
+  for(const key in S.senaryolar){
+    const x = S.senaryolar[key];
+    o[key+"_sunum_sirasi"] = x.sunum_sirasi;
+    o[key+"_ulasilan_asama"] = x.ulasilan_asama;
+    o[key+"_randevu_asamasi"] = x.randevu_asamasi==null ? "" : x.randevu_asamasi;
+    o[key+"_zamaninda_basvuru"] = x.zamaninda_basvuru;
+    o[key+"_yeniden_danisma_sayisi"] = x.yeniden_danisma_sayisi;
+    o[key+"_son_karar"] = x.son_karar || "";
+    o[key+"_kararlar"] = JSON.stringify(x.kararlar);
+  }
+  o.pilot = SET.pilot ? 1 : 0;
+  if(S.atama) o.atama_yontemi = S.atama.yontem;
+  return o;
+}
+// Ara kayıt ve son kayıt. İstekler sıraya konur; sonuç true/false döner.
+let queue = Promise.resolve();
+function save(durum, ekran){
+  if(!PROD) return Promise.resolve(true);
+  const body = {action:"kaydet", kod:S.id, durum, son_ekran:ekran, kaynak:S.atama?S.atama.kaynak:"", sira:S.atama?S.atama.sira:"", test:TEST?1:"", data:flat()};
+  queue = queue.then(()=>post(body)).then(r=>!!(r && r.ok)).catch(()=>false);
+  return queue;
+}
+const scenarioKey = n => (S.atama.sira==="S1") === (n===1) ? "cinsel" : "mide";
+
+/* ================= YARDIMCILAR ================= */
+const $ = s => document.querySelector(s);
+function h(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  for(const k in (attrs||{})){
+    const v = attrs[k];
+    if(k==="html") e.innerHTML = v; else if(k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if(v===true) e.setAttribute(k,""); else if(v!==false && v!=null) e.setAttribute(k, v);
+  }
+  kids.flat().forEach(c=>{ if(c!=null) e.append(c); });
+  return e;
+}
+const optOf = o => typeof o==="object" ? o : {v:o, l:o};
+const sleep = ms => new Promise(r=>setTimeout(r, ms));
+
+/* ================= SORU ÇİZİMİ ================= */
+function renderQ(q){
+  const wrap = h("fieldset",{class:"q","data-q":q.id});
+  if(q.type==="likert"){ wrap.append(renderLikert(q)); return wrap; }
+  wrap.append(h("legend",null,q.label));
+  if(q.help) wrap.append(h("p",{class:"help"},q.help));
+  if(q.type==="radio"||q.type==="check"){
+    const box = h("div",{class:"opts"});
+    q.options.map(optOf).forEach((o,i)=>{
+      const inp = h("input",{type:q.type==="radio"?"radio":"checkbox", name:q.id, id:q.id+"_"+i, value:o.v});
+      inp.addEventListener("change",()=>{
+        if(q.type==="radio") A[q.id]=o.v;
+        else{
+          let arr = A[q.id]||[];
+          if(inp.checked){ arr = o.excl ? [o.v] : arr.filter(v=>!q.options.map(optOf).find(x=>x.v===v&&x.excl)).concat(o.v); }
+          else arr = arr.filter(v=>v!==o.v);
+          A[q.id]=arr;
+          box.querySelectorAll("input[type=checkbox]").forEach(c=>c.checked=arr.includes(c.value));
+        }
+        refresh();
+      });
+      box.append(h("label",{class:"opt",for:q.id+"_"+i},inp,h("span",null,o.l)));
+      if(o.other){
+        const t = h("input",{type:"text",class:"other",id:q.id+"_diger",placeholder:"Lütfen belirtiniz","aria-label":"Diğer: lütfen belirtiniz",hidden:true});
+        t.addEventListener("input",()=>{A[q.id+"_diger"]=t.value;});
+        t.dataset.otherFor = o.v; box.append(t);
+      }
+    });
+    wrap.append(box);
+  } else if(q.type==="number"){
+    const inp = h("input",{type:"number",id:q.id,inputmode:"numeric",min:q.min,max:q.max,"aria-label":q.label});
+    inp.addEventListener("input",()=>{ if(inp.value==="") delete A[q.id]; else A[q.id]=Number(inp.value); });
+    wrap.append(inp);
+  } else if(q.type==="text"){
+    const t = h("textarea",{id:q.id,"aria-label":q.label});
+    t.addEventListener("input",()=>{A[q.id]=t.value;});
+    wrap.append(t);
+  } else if(q.type==="select"){
+    const sel = h("select",{id:q.id,"aria-label":q.label}, h("option",{value:""},"Seçiniz"), q.options.map(o=>h("option",{value:o},o)));
+    const t = h("input",{type:"text",class:"other",id:q.id+"_diger",placeholder:"Lütfen belirtiniz","aria-label":"Diğer: lütfen belirtiniz",hidden:true});
+    sel.addEventListener("change",()=>{ if(sel.value) A[q.id]=sel.value; else delete A[q.id]; t.hidden = sel.value!==q.otherOn; });
+    t.addEventListener("input",()=>{A[q.id+"_diger"]=t.value;});
+    wrap.append(sel,t);
+  } else if(q.type==="scale"){
+    const row = h("div",{class:"scale",role:"radiogroup"});
+    for(let v=q.min; v<=q.max; v++){
+      const inp = h("input",{type:"radio",name:q.id,id:q.id+"_"+v,value:v});
+      inp.addEventListener("change",()=>{A[q.id]=v; refresh();});
+      row.append(h("label",{for:q.id+"_"+v},inp,String(v)));
+    }
+    wrap.append(row, h("div",{class:"ends"},h("span",null,q.min+" = "+q.minLabel),h("span",null,q.max+" = "+q.maxLabel)));
+  }
+  wrap.append(h("p",{class:"msg"},"Lütfen bu soruyu yanıtlayınız."));
+  return wrap;
+}
+function renderLikert(q){
+  const frag = document.createDocumentFragment();
+  if(q.minLabel) frag.append(h("div",{class:"ends",style:"margin:0 0 6px"},h("span",null,q.minLabel),h("span",null,q.maxLabel)));
+  q.items.forEach((text,i)=>{
+    const id = q.id+"_"+(i+1);
+    const item = h("div",{class:"item","data-item":id,role:"radiogroup","aria-label":text}, h("p",null,(i+1)+". "+text));
+    const mk = (v,label,cls)=>{
+      const inp = h("input",{type:"radio",name:id,id:id+"_"+v,value:v});
+      inp.addEventListener("change",()=>{A[id]=v; item.classList.remove("err");});
+      return h("label",{for:id+"_"+v},inp,label);
+    };
+    if(q.labels){
+      item.append(h("div",{class:"pills"}, q.labels.map((l,k)=>mk(k+1,l))));
+    } else {
+      const row = h("div",{class:"scale"}, q.scale.map(v=>mk(v,String(v))));
+      if(q.extra){ row.append(h("span",{class:"sep"})); q.extra.forEach(v=>row.append(mk(v,String(v)))); }
+      item.append(row);
+    }
+    frag.append(item);
+  });
+  return frag;
+}
+let curQs = [];
+function refresh(){
+  curQs.forEach(q=>{
+    const w = document.querySelector('[data-q="'+q.id+'"]'); if(!w) return;
+    const vis = !q.showIf || q.showIf(A);
+    if(!vis && !w.hidden){
+      w.querySelectorAll("input").forEach(i=>{ if(i.type==="radio"||i.type==="checkbox") i.checked=false; else i.value=""; });
+      delete A[q.id]; delete A[q.id+"_diger"];
+    }
+    w.hidden = !vis;
+    w.querySelectorAll("input.other[data-other-for]").forEach(t=>{
+      const v = A[q.id]; const on = Array.isArray(v) ? v.includes(t.dataset.otherFor) : v===t.dataset.otherFor;
+      t.hidden = !on;
+    });
+    if(answered(q)) w.classList.remove("err");
+  });
+}
+function answered(q){
+  if(q.type==="likert") return q.items.every((_,i)=>A[q.id+"_"+(i+1)]!==undefined);
+  const v = A[q.id];
+  if(q.type==="check") return Array.isArray(v) && v.length>0;
+  if(q.type==="number") return typeof v==="number" && !isNaN(v);
+  return v!==undefined && v!=="";
+}
+function validate(){
+  if(SET.noval) return true;
+  let first=null;
+  curQs.forEach(q=>{
+    const w = document.querySelector('[data-q="'+q.id+'"]');
+    if(!w || w.hidden || q.optional) return;
+    if(q.type==="likert"){
+      q.items.forEach((_,i)=>{ const id=q.id+"_"+(i+1); const it=w.querySelector('[data-item="'+id+'"]'); const bad=A[id]===undefined; it.classList.toggle("err",bad); if(bad&&!first) first=it; });
+    } else { const bad=!answered(q); w.classList.toggle("err",bad); if(bad&&!first) first=w; }
+  });
+  if(first){ first.scrollIntoView({behavior:"smooth",block:"center"}); return false; }
+  return true;
+}
+
+/* ================= EKRANLAR ================= */
+function renderForm(def, onNext, btnLabel){
+  const app = $("#app"); app.innerHTML="";
+  curQs = def.questions||[];
+  const sheet = h("div",{class:"sheet stack"});
+  if(def.html) sheet.append(h("div",{html:def.html}));
+  curQs.forEach(q=>sheet.append(renderQ(q)));
+  const btn = h("button",{class:"btn",type:"button"},btnLabel||"Devam");
+  btn.addEventListener("click",()=>{ if(validate()) onNext(); });
+  app.append(...[h("p",{class:"sec"},def.sec||""), h("h1",null,def.title), def.intro?h("p",{class:"intro",html:def.intro}):null, sheet, h("div",{class:"actions"},btn)].filter(Boolean));
+  refresh();
+  return btn;
+}
+function showExit(msg){
+  S.cikis = msg; curQs=[];
+  const app=$("#app"); app.innerHTML="";
+  app.append(h("h1",null,"Teşekkür ederiz"), h("div",{class:"sheet"},h("p",{style:"margin:0"},msg)));
+  $("#bar").style.width="100%"; window.scrollTo(0,0);
+}
+const NEED_ASSIGN = ["E","S1","G1","S2","G2","H2","I1","I2","J","K","END"];
+function go(i){
+  runToken++; const token = runToken; stepIx=i;
+  const id = STEPS[i][0];
+  $("#bar").style.width = (i/(STEPS.length-1)*100)+"%";
+  $("#set-jump").value = id;
+  if(NEED_ASSIGN.includes(id) && !S.atama){
+    renderWait();
+    assign().then(()=>{ if(token===runToken) show(i); });
+  } else show(i);
+}
+function renderWait(){
+  curQs=[]; const app=$("#app"); app.innerHTML="";
+  app.append(h("p",{class:"intro",style:"text-align:center;padding:48px 0"},"Hazırlanıyor…"));
+}
+function show(i){
+  const id = STEPS[i][0], next = ()=>go(i+1);
+  if(i>=1 && id!=="END") save("devam", id);   // her ekran geçişinde ara kayıt
+  if(SCREENS[id]){
+    const def = SCREENS[id];
+    renderForm(def, ()=>{
+      const ex = def.exit && def.exit(A);
+      if(ex){ if(id!=="A1") save("elendi", id); showExit(ex); } else next();
+    });
+  } else if(id==="E") renderIntro(next);
+  else if(id==="S1"||id==="S2") renderScenario(id==="S1"?1:2, next);
+  else if(id==="G1"||id==="G2") renderForm(gForm(scenarioKey(id==="G1"?1:2)), next);
+  else if(id==="K") renderDebrief(next);
+  else if(id==="END") renderEnd();
+  window.scrollTo(0,0);
+}
+function renderIntro(next){
+  const src = SOURCE[S.atama.kaynak]; curQs=[];
+  const app=$("#app"); app.innerHTML="";
+  const btn = h("button",{class:"btn",type:"button",onclick:next},"Başla");
+  app.append(h("p",{class:"sec"},"Dijital danışmanlık"), h("h1",null,"Yazışmaya başlamadan önce"),
+    h("div",{class:"sheet stack"},
+      h("div",{style:"display:flex;gap:12px;align-items:center"}, h("span",{class:"avatar",html:ICON[S.atama.kaynak]}), h("div",null,h("b",null,src.name),h("br"),h("small",{style:"color:var(--muted)"},src.sub))),
+      h("p",{style:"margin:0",html:src.intro}), h("p",{style:"margin:0"},COMMON_INSTR)),
+    h("div",{class:"actions"},btn));
+}
+function renderDebrief(next){
+  const def = {sec:"Bölüm K", title:"Bilgilendirme", html:DEBRIEF.map(p=>"<p>"+p+"</p>").join(""), questions:[]};
+  const warn = h("p",{style:"display:none;color:var(--err);text-align:right;margin:8px 0 0"},"Yanıtlarınız gönderilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.");
+  const btn = renderForm(def, async ()=>{
+    S.bitis = new Date().toISOString();
+    if(!PROD){ next(); return; }
+    btn.disabled = true; btn.textContent = "Gönderiliyor…"; warn.style.display = "none";
+    let ok = false;
+    for(let t=0; t<3 && !ok; t++){ ok = await save("tamamlandi","K"); if(!ok) await sleep(1500); }
+    if(ok) next();
+    else { btn.disabled = false; btn.textContent = "Tekrar gönder"; warn.style.display = "block"; }
+  }, "Gönder");
+  $("#app").append(warn);
+}
+
+/* ================= SOHBET SİMÜLATÖRÜ ================= */
+async function renderScenario(n, next){
+  const token = runToken, key = scenarioKey(n), sc = SCENARIOS[key], kaynak = S.atama.kaynak, src = SOURCE[kaynak];
+  const rec = S.senaryolar[key] = {sunum_sirasi:n, kararlar:[], yeniden_danisma:{1:0,2:0,3:0}, randevu_asamasi:null, ulasilan_asama:1, son_karar:null, zamaninda_basvuru:0, yeniden_danisma_sayisi:0};
+  curQs=[];
+  const app=$("#app"); app.innerHTML="";
+  const ms = kaynak==="hekim";  // hekim koşulu: mesajlaşma uygulaması görünümü
+  const stamp = ()=> new Date().toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
+  const TICKS = '<svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6l3 3 6-7.5M6.5 8.2l.8.8 6-7.5"/></svg>';
+  const BACK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+  const statusEl = h("small",null,src.sub);
+  const feed = h("div",{class:"feed","aria-live":"polite"}), choices = h("div",{class:"choices",hidden:true});
+  app.append(h("p",{class:"sec"},n===1?"Birinci sağlık durumu":"İkinci sağlık durumu"),
+    h("div",{class:ms?"chat ms":"chat"}, h("div",{class:"chat-head"}, ms?h("span",{class:"back",html:BACK}):null, h("span",{class:"avatar",html:ICON[kaynak]}), h("div",null,h("b",null,src.name),statusEl)), feed, choices));
+  const alive = ()=>token===runToken;
+  const push = el => { feed.append(el); el.scrollIntoView({behavior:"smooth",block:"nearest"}); return el; };
+  const reply = async (content)=>{
+    const bub = h("div",{class:"bub"}, h("span",{class:"typing","aria-label":"yazıyor"},h("i"),h("i"),h("i")));
+    if(ms){ push(h("div",{class:"msg-row"},bub)); statusEl.textContent="yazıyor…"; }
+    else push(h("div",null, h("p",{class:"who"},src.name), h("div",{class:"msg-row"}, h("span",{class:"avatar",html:ICON[kaynak]}), bub)));
+    if(SET.delay) await sleep(1500);
+    if(!alive()) return;
+    statusEl.textContent = src.sub;
+    bub.innerHTML="";
+    if(content.placeholder) bub.append(h("span",{class:"placeholder"},content.text)); else bub.textContent = content;
+    if(ms) bub.append(h("span",{class:"meta"},stamp()));
+    bub.scrollIntoView({behavior:"smooth",block:"nearest"});
+  };
+  const ask = (stage)=> new Promise(res=>{
+    choices.innerHTML=""; choices.hidden=false;
+    choices.append(h("p",null,CHOICE_Q));
+    const t0 = performance.now();
+    CHOICES.forEach(c=>{
+      const b = h("button",{class:"choice",type:"button"},c.l);
+      if(c.v==="tekrar_sor" && rec.yeniden_danisma[stage]>0){ b.disabled=true; b.title="Bu aşamada yeniden danışma hakkınızı kullandınız."; }
+      b.addEventListener("click",()=>{ choices.hidden=true; res({v:c.v, ms:Math.round(performance.now()-t0)}); });
+      choices.append(b);
+    });
+    choices.scrollIntoView({behavior:"smooth",block:"nearest"});
+  });
+  for(let stage=1; stage<=3; stage++){
+    if(!alive()) return;
+    rec.ulasilan_asama = stage;
+    const st = sc.stages[stage-1];
+    push(h("div",{class:"situ"}, h("p",{class:"sec"},"Durumunuz"), st.situ.map(p=>h("p",null,p)), h("p",null,stage===1?APPLY_FIRST:APPLY_AGAIN)));
+    await reply(st.reply); if(!alive()) return;
+    let done=false;
+    while(!done){
+      const c = await ask(stage); if(!alive()) return;
+      rec.kararlar.push({asama:stage, karar:c.v, sure_ms:c.ms, zaman:new Date().toISOString()});
+      rec.son_karar = c.v;
+      if(c.v==="tekrar_sor"){
+        rec.yeniden_danisma[stage]=1; rec.yeniden_danisma_sayisi++;
+        push(h("div",{class:"msg-row me"}, h("div",{class:"bub"},FOLLOWUP_Q, ms?h("span",{class:"meta",html:stamp()+TICKS}):null)));
+        await reply(followupReply(key,stage)); if(!alive()) return;
+      } else if(c.v==="randevu"){
+        rec.randevu_asamasi = stage; rec.zamaninda_basvuru = stage<=2 ? 1 : 0;
+        stage = 99; done=true;
+      } else {
+        push(h("p",{class:"sys"}, c.v==="bekle"?NOTE_WAIT:NOTE_WEB));
+        done=true;
+      }
+    }
+  }
+  if(!alive()) return;
+  push(h("p",{class:"sys"},"Bu sohbet tamamlandı."));
+  choices.innerHTML=""; choices.hidden=false;
+  choices.append(h("button",{class:"btn",type:"button",onclick:next,style:"align-self:flex-end"},"Devam"));
+  choices.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+/* ================= BİTİŞ ================= */
+function record(){
+  return {katilimci_kodu:S.id, baslangic:S.baslangic, bitis:S.bitis, pilot:SET.pilot, atama:S.atama,  senaryolar:S.senaryolar, yanitlar:A};
+}
+function renderEnd(){
+  curQs=[];
+  const app=$("#app"); app.innerHTML="";
+  if(PROD && !TEST){
+    app.append(h("h1",null,"Yanıtlarınız alındı"), h("div",{class:"sheet"},h("p",{style:"margin:0"},"Araştırmamıza katıldığınız için teşekkür ederiz. Bu pencereyi kapatabilirsiniz.")));
+    return;
+  }
+  const r = record(), json = JSON.stringify(r,null,2);
+  const row = k => { const s=r.senaryolar[k]; return s ? (s.randevu_asamasi ? s.randevu_asamasi+". aşamada randevu" : "Randevu almadı")+" · zamanında başvuru: "+s.zamaninda_basvuru+" · yeniden danışma: "+s.yeniden_danisma_sayisi : "tamamlanmadı"; };
+  const copy = h("button",{class:"btn ghost",type:"button"},"JSON kopyala");
+  copy.addEventListener("click",async()=>{ try{ await navigator.clipboard.writeText(json); copy.textContent="Kopyalandı"; }catch(e){ copy.textContent="Kopyalanamadı, metni seçip kopyalayın"; } });
+  app.append(h("h1",null,"Yanıtlarınız alındı"), h("p",{class:"intro"},"Araştırmamıza katıldığınız için teşekkür ederiz. Bu pencereyi kapatabilirsiniz."),
+    h("div",{class:"sheet stack"},
+      h("div",null,h("span",{class:"badge"},"Prototip"),h("h2",{style:"margin-top:8px"},"Bu oturumda kaydedilen veri"),h("p",{class:"help",style:"margin:0;color:var(--muted)"},PROD ? "Katılımcı bu bölümü görmez. Bu oturum Google Sheet’e test satırı olarak kaydedildi." : "Katılımcı bu bölümü görmez. Veri yalnızca bu tarayıcı sekmesindedir; bir sunucuya gönderilmez.")),
+      h("dl",{class:"kv"},
+        h("dt",null,"Katılımcı kodu"),h("dd",null,r.katilimci_kodu),
+        h("dt",null,"Kaynak"),h("dd",null,r.atama?SOURCE[r.atama.kaynak].name:"–"),
+        h("dt",null,"Sıra / atama yöntemi"),h("dd",null,r.atama?r.atama.sira+" / "+r.atama.yontem:"–"),
+        h("dt",null,"Cinsel senaryo"),h("dd",null,row("cinsel")),
+        h("dt",null,"Mide senaryosu"),h("dd",null,row("mide"))),
+      h("pre",{class:"data",tabindex:"0"},json),
+      h("div",{style:"display:flex;gap:8px;flex-wrap:wrap"},copy,h("button",{class:"btn",type:"button",onclick:reset},"Yeni katılımcı olarak başlat"))));
+}
+
+/* ================= PANEL ================= */
+STEPS.forEach(([id,l])=>$("#set-jump").append(h("option",{value:id},l)));
+$("#set-pilot").checked = SET.pilot;
+if(PROD && !TEST){ $("#gear").hidden = true; $("#badge").hidden = true; }
+else if(PROD){ $("#badge").textContent = "Test"; }
+$("#gear").addEventListener("click",()=>{$("#panel").hidden=false;});
+$("#pclose").addEventListener("click",()=>{$("#panel").hidden=true;});
+$("#set-src").addEventListener("change",e=>SET.src=e.target.value);
+$("#set-ord").addEventListener("change",e=>SET.ord=e.target.value);
+$("#set-pilot").addEventListener("change",e=>{SET.pilot=e.target.checked; refresh();});
+$("#set-delay").addEventListener("change",e=>SET.delay=e.target.checked);
+$("#set-noval").addEventListener("change",e=>SET.noval=e.target.checked);
+$("#set-jump").addEventListener("change",e=>{ $("#panel").hidden=true; go(STEPS.findIndex(s=>s[0]===e.target.value)); });
+$("#set-reset").addEventListener("click",()=>{ $("#panel").hidden=true; reset(); });
+reset();
+</script>
+</body>
+</html>
