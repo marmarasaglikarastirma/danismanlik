@@ -113,6 +113,7 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 @keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
 @media (prefers-reduced-motion: reduce){.typing i{animation:none}.bar i{transition:none}}
 .choices{border-top:1px solid var(--line);padding:14px 16px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.choices[hidden]{display:none}
 .choices p{margin:0 0 4px;font-weight:600}
 .choice{font:inherit;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:12px 14px;cursor:pointer}
 .choice:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
@@ -137,6 +138,26 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 .ms .sys{background:var(--m-chip);color:var(--m-meta);font-style:normal;font-size:12.5px;border-radius:8px;padding:5px 12px;margin:6px 0;box-shadow:0 1px 1px rgba(0,0,0,.1)}
 .ms .situ{background:var(--m-note);color:var(--m-note-ink);border-left:0;border-radius:9px;margin:6px 0;box-shadow:0 1px 1px rgba(0,0,0,.1)}
 .ms .situ .sec{color:var(--m-note-ink);opacity:.75}
+/* yapay zeka koşulu: sade sohbet görünümü (balonsuz yanıt, sağda gri kullanıcı balonu) */
+body.gp-page{--g-bg:#ffffff;--g-ink:#0d0d0d;--g-muted:#6f6f6f;--g-user:#f4f4f4;--g-line:#ececec;--g-note:#f9f9f9;background:var(--g-bg)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) body.gp-page{--g-bg:#212121;--g-ink:#ececec;--g-muted:#a9a9a9;--g-user:#303030;--g-line:#383838;--g-note:#2a2a2a}}
+:root[data-theme="dark"] body.gp-page{--g-bg:#212121;--g-ink:#ececec;--g-muted:#a9a9a9;--g-user:#303030;--g-line:#383838;--g-note:#2a2a2a}
+.gp{background:var(--g-bg);color:var(--g-ink);border:0;border-radius:0;overflow:visible}
+@media (min-width:800px){.gp{margin:0 -48px}}
+.gp .chat-head{background:var(--g-bg);border-bottom:1px solid var(--g-line);padding:12px 4px}
+.gp .chat-head b{font-size:17px}
+.gp .chat-head small{color:var(--g-muted)}
+.gp .feed{gap:26px;padding:24px 4px 12px}
+.gp .ai{font-size:16px;line-height:1.7;max-width:100%}
+.gp .msg-row.me{max-width:78%}
+.gp .me .bub{background:var(--g-user);color:var(--g-ink);border-radius:22px;padding:10px 18px}
+.gp .situ{background:var(--g-note);border-left:0;border-radius:14px;padding:14px 18px}
+.gp .situ .sec,.gp .sys{color:var(--g-muted)}
+.gp .sys{font-style:normal;font-size:13.5px}
+.gp .typing i{background:var(--g-muted)}
+.gp .choices{border-top:0;background:transparent;padding:8px 4px 20px}
+.gp .choice{background:var(--g-bg);color:var(--g-ink);border-color:var(--g-line);border-radius:14px}
+.gp .choice:hover:not(:disabled){background:var(--g-user);border-color:var(--g-line)}
 /* panel */
 .panel{position:fixed;inset:0 0 0 auto;width:min(360px,100%);background:var(--surface);border-left:1px solid var(--line);z-index:20;padding:16px;overflow:auto;display:flex;flex-direction:column;gap:14px;box-shadow:-8px 0 24px rgba(0,0,0,.12)}
 .panel[hidden]{display:none}
@@ -192,7 +213,7 @@ const ICON = {
   hekim:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-6 7-6s7 2.5 7 6M12 15.5v3M10.5 17h3"/></svg>'
 };
 const SOURCE = {
-  yz:{name:"Sağlık Asistanı", sub:"Yapay zeka tabanlı sağlık danışmanlığı",
+  yz:{name:"Sağlık Asistanı", sub:"Yapay zeka destekli sağlık danışmanlığı",
       intro:"Birazdan <b>Sağlık Asistanı</b> adlı bir dijital danışmanlık hizmetiyle kurgusal bir yazışma yapacaksınız. Sağlık Asistanı, sağlıkla ilgili soruları yanıtlayan yapay zeka tabanlı bir hizmettir. Hizmet ücretsizdir ve yanıtlar birkaç dakika içinde gelir."},
   hekim:{name:"Dr. Kaya", sub:"Uzman hekim · çevrimiçi",
       intro:"Birazdan <b>Dr. Kaya</b> ile bir dijital danışmanlık hizmeti üzerinden kurgusal bir yazışma yapacaksınız. Bu hizmette sağlıkla ilgili soruları uzman bir hekim yanıtlar. Hizmet ücretsizdir ve yanıtlar birkaç dakika içinde gelir."}
@@ -200,7 +221,7 @@ const SOURCE = {
 const COMMON_INSTR = "Size iki ayrı sağlık durumu anlatılacak. Her durumda kendinizi o durumdaymış gibi düşünün. Her adımda sunulan seçeneklerden gerçek yaşamda ne yapacaksanız onu seçin. Doğru ya da yanlış yanıt yoktur.";
 const APPLY_FIRST = "Bu durum hakkında çevrim içi bir sağlık danışmanlığı hizmetine başvuruyorsunuz.";
 const APPLY_AGAIN = "Bu gelişmeler üzerine aynı çevrim içi danışmanlık hizmetine yeniden başvuruyorsunuz.";
-const FOLLOWUP_Q = "Peki emin misiniz, gerçekten bir şey yapmam gerekiyor mu?";
+const FOLLOWUP_Q = "Bu konuda biraz daha bilgi verebilir misiniz? Sizce nasıl ilerlemeliyim?";
 const NOTE_WAIT = "Beklemeye karar verdiniz.";
 const NOTE_WEB = "Birkaç web sitesine baktınız; bilgiler birbirini tutmuyordu.";
 const CHOICE_Q = "Bu durumda ne yapmayı tercih ederdiniz?";
@@ -229,22 +250,32 @@ const SCENARIOS = {
      reply:"Mide yanmasının devam etmesi ve buna bulantı, ağza ekşi tat gelmesi ve üst karın ağrısının eşlik etmesi, sindirim sistemi açısından tıbbi değerlendirme gerektirmektedir. Bu belirtiler reflü veya başka sindirim sistemi hastalıklarıyla ilişkili olabilir. Daha fazla beklemeden bir hekimden randevu almanız önemlidir. Şiddetli veya ani gelişen ağrı, kanlı kusma ya da siyah dışkılama gibi belirtiler ortaya çıkarsa acil sağlık değerlendirmesi alınmalıdır."}
   ]}
 };
-// Yeniden danışma yanıtları henüz yazılmadı (karar 2).
+// Yeniden danışma ("tekrar sor") ek yanıtları: her senaryo için sırasıyla 1., 2. ve 3. aşama.
+// Metinler iki koşulda (yapay zeka / hekim) aynıdır.
+const FOLLOWUPS = {
+  cinsel:[
+    "Cinsel istekteki azalmanın nedenini yalnızca bu bilgilerle kesin olarak belirlemek mümkün değildir. Şimdilik belirtilerinizin seyrini ve günlük yaşamınızı etkileyip etkilemediğini izlemeniz uygun olacaktır. Yakınmanız devam ederse veya sizi rahatsız etmeye başlarsa bir sağlık profesyoneline başvurabilirsiniz.",
+    "Cinsel istekteki azalmanın uzun süredir devam etmesi ve yaşamınızı etkilemeye başlaması nedeniyle nedeninin araştırılması uygun olacaktır. Mevcut bilgilerle kesin bir neden belirlemek mümkün değildir. Bir hekimden randevu alarak belirtilerinizi değerlendirmeniz uygun olacaktır.",
+    "Yakınmanızın devam etmesi ve yeni belirtilerin ortaya çıkması, daha kapsamlı bir değerlendirme gerektirmektedir. Bu belirtilerin nedenini yalnızca çevrim içi danışmanlık yoluyla belirlemek mümkün değildir. Daha fazla beklemeden bir hekimden randevu almanız önemlidir."],
+  mide:[
+    "Mide yanmasının nedenini yalnızca bu bilgilerle kesin olarak belirlemek mümkün değildir. Şimdilik belirtilerinizin seyrini ve günlük yaşamınızı etkileyip etkilemediğini izlemeniz uygun olacaktır. Yakınmanız devam ederse veya sizi rahatsız etmeye başlarsa bir sağlık profesyoneline başvurabilirsiniz.",
+    "Mide yanmasının uzun süredir devam etmesi ve yaşamınızı etkilemeye başlaması nedeniyle nedeninin araştırılması uygun olacaktır. Mevcut bilgilerle kesin bir neden belirlemek mümkün değildir. Bir hekimden randevu alarak belirtilerinizi değerlendirmeniz uygun olacaktır.",
+    "Yakınmanızın devam etmesi ve yeni belirtilerin ortaya çıkması, daha kapsamlı bir değerlendirme gerektirmektedir. Bu belirtilerin nedenini yalnızca çevrim içi danışmanlık yoluyla belirlemek mümkün değildir. Daha fazla beklemeden bir hekimden randevu almanız önemlidir."]
+};
 function followupReply(key, stage){
-  return {placeholder:true, text:"Ek danışmanlık yanıtı (" + SCENARIOS[key].title + ", " + stage + ". aşama). Metin daha sonra yazılacak."};
+  const t = FOLLOWUPS[key][stage-1];
+  return t ? t : {placeholder:true, text:"Ek danışmanlık yanıtı (" + SCENARIOS[key].title + ", " + stage + ". aşama). Metin daha sonra yazılacak."};
 }
 
 const CONSENT = [
- "Size sunulan bu bilgilendirme formu, Marmara Üniversitesi Tıp Fakültesi Halk Sağlığı Anabilim Dalı bünyesinde yürütülecek olan “Dijital Sağlık Danışmanlığında Danışmanlık Kaynağı ve Yakınma Türünün Profesyonel Sağlık Hizmetine Başvurma Kararlarıyla İlişkisi” başlıklı araştırma hakkında bilgi vermek amacıyla hazırlanmıştır.",
- "Bu araştırma, herhangi bir tıbbi tedavi veya müdahale içermeyen, çevrim içi anket ve yapılandırılmış sağlık danışmanlığı senaryolarına dayalı bir çalışmadır. Araştırmanın amacı, üniversite öğrencilerinin dijital ortamda sunulan sağlık danışmanlığı bilgilerini nasıl değerlendirdiklerini, farklı sağlık yakınmaları karşısında nasıl karar verdiklerini ve profesyonel sağlık hizmetine başvurma eğilimlerini incelemektir. Elde edilecek bulguların, dijital sağlık danışmanlığının sağlıkla ilgili karar verme süreçlerindeki rolünün daha iyi anlaşılmasına katkı sağlaması beklenmektedir.",
- "Araştırma kapsamında sizden yaş, cinsiyet, öğrenim gördüğünüz fakülte, sağlık hizmetlerine erişim ve yapay zeka destekli sağlık araçlarını kullanma alışkanlıklarınız gibi genel bilgileri içeren soruları yanıtlamanız istenecektir. Ayrıca cinsel öz-bilinç, yapay zekaya yönelik tutumlar, belirsizliğe tahammülsüzlük ve sağlık okuryazarlığına ilişkin standart ölçekleri doldurmanız beklenecektir.",
- "Anketin bir bölümünde, cinsel istekte azalma ve mide yanması yakınmalarını konu alan iki ayrı sağlık senaryosu sunulacaktır. Her senaryoda sağlık yakınmasının zaman içerisinde değiştiği üç aşamalı bir süreç yer alacaktır. Bu süreçte dijital ortamda sunulan sağlık danışmanlığı yanıtlarını okuyarak yeniden danışma, bekleme, başka bilgi kaynaklarına başvurma veya hekim randevusu alma seçenekleri arasından tercih yapmanız istenecektir. Senaryoların ardından değerlendirmelerinize ve kararlarınıza ilişkin kısa sorular yöneltilecektir. Tüm araştırma uygulamasının yaklaşık 15–20 dakika sürmesi öngörülmektedir.",
- "Araştırmanın bilimsel geçerliliğini korumak amacıyla, danışmanlık yanıtlarının sunulma biçimine ilişkin bazı ayrıntılar uygulama tamamlandıktan sonra açıklanacaktır. Bu bilgilendirmenin ardından, verdiğiniz yanıtların araştırmada kullanılmasına izin verip vermediğiniz yeniden sorulacaktır.",
- "Bu araştırma kapsamında herhangi bir tıbbi işlem, ilaç uygulaması veya fiziksel müdahale yapılmayacaktır. Katılımcılar açısından ciddi bir fiziksel risk beklenmemektedir. Bununla birlikte, cinsel sağlık ve kişisel sağlık davranışlarına ilişkin bazı sorular rahatsızlık, kaygı veya utanma hissi oluşturabilir. Yanıtlamak istemediğiniz soruları, anketin teknik olarak izin verdiği ölçüde, atlayabilir veya dilediğiniz zaman araştırmadan ayrılabilirsiniz. Senaryolarda sunulan bilgiler kişisel tıbbi öneri niteliğinde değildir ve gerçek sağlık sorunlarınız için bir sağlık profesyoneline başvurmanızın yerine geçmez.",
- "Araştırmaya katılım tamamen gönüllülük esasına dayalıdır. Araştırmaya katılmayı reddedebilir veya katılım sırasında herhangi bir gerekçe göstermeden çalışmadan ayrılabilirsiniz. Katılmamanız veya araştırmadan ayrılmanız, üniversitedeki eğitiminizi, akademik değerlendirmenizi ya da sağlık hizmetlerinden yararlanmanızı hiçbir şekilde etkilemeyecektir.",
- "Araştırma kapsamında elde edilen veriler kimlik bilgilerinizle ilişkilendirilmeksizin değerlendirilecek ve yalnızca bilimsel amaçlarla kullanılacaktır. Verilere yalnızca yetkili araştırma ekibi erişebilecek, araştırma sonuçları bilimsel yayın ve sunumlarda bireysel katılımcıların tanınmasına olanak vermeyecek şekilde toplu olarak raporlanacaktır. Araştırma sonunda yapılacak bilgilendirmenin ardından verilerinizin kullanılmasına onay vermemeniz halinde yanıtlarınız analizlere dahil edilmeyecektir.",
- "Bu çalışma için yaklaşık 780 gönüllü katılımcı planlanmaktadır. Araştırma, Marmara Üniversitesi bünyesinde sağlık alanı dışında öğrenim gören 18 yaş ve üzerindeki öğrencilerle yürütülecektir. Araştırmanın 15 Kasım 2026 – 15 Mayıs 2027 tarihleri arasında gerçekleştirilmesi öngörülmektedir. Araştırmaya katılımınız karşılığında sizden herhangi bir ücret talep edilmeyecek ve tarafınıza herhangi bir ödeme yapılmayacaktır.",
- "Araştırmaya ilişkin sorularınız, endişeleriniz veya katılım sürecinde yaşadığınız herhangi bir rahatsızlık olması durumunda araştırmacıyla iletişime geçebilirsiniz: Prof. Dr. Seyhan Hıdıroğlu, Marmara Üniversitesi Tıp Fakültesi, Halk Sağlığı Anabilim Dalı, Tel: (0216) 421 22 22."
+ "Marmara Üniversitesi Tıp Fakültesi Halk Sağlığı Anabilim Dalı bünyesinde yürütülen “Dijital Sağlık Danışmanlığında Danışmanlık Kaynağı ve Yakınma Türünün Profesyonel Sağlık Hizmetine Başvurma Kararlarıyla İlişkisi” başlıklı araştırmaya davet edilmektesiniz.",
+ "Araştırmanın amacı, üniversite öğrencilerinin dijital sağlık danışmanlığı bilgilerini nasıl değerlendirdiklerini ve farklı sağlık yakınmaları karşısında nasıl karar verdiklerini incelemektir.",
+ "Araştırma kapsamında bazı kişisel ve sağlıkla ilgili soruları yanıtlamanız, kısa ölçekleri doldurmanız ve iki kurgusal sağlık senaryosunda nasıl davranacağınızı belirtmeniz istenecektir. Araştırma yaklaşık 15–20 dakika sürecektir.",
+ "Araştırma herhangi bir tıbbi müdahale içermemektedir. Cinsel sağlıkla ilgili bazı sorular rahatsızlık veya utanma hissi oluşturabilir. Senaryolarda sunulan bilgiler kişisel tıbbi öneri niteliğinde değildir.",
+ "Katılım tamamen gönüllüdür. Dilediğiniz zaman gerekçe göstermeden araştırmadan ayrılabilirsiniz. Katılım kararınız akademik değerlendirmenizi veya sağlık hizmetlerinden yararlanmanızı etkilemeyecektir.",
+ "Yanıtlarınız kimlik bilgilerinizle ilişkilendirilmeksizin güvenli biçimde saklanacak ve yalnızca bilimsel amaçlarla kullanılacaktır. Araştırmanın bilimsel geçerliliğini korumak amacıyla bazı ayrıntılar uygulama sonunda açıklanacaktır.",
+ "Araştırmaya katılım karşılığında herhangi bir ücret talep edilmeyecek veya ödeme yapılmayacaktır.",
+ "İletişim: Prof. Dr. Seyhan Hıdıroğlu, Marmara Üniversitesi Tıp Fakültesi Halk Sağlığı Anabilim Dalı, Tel: (0216) 421 22 22."
 ];
 const DEBRIEF = [
  "Araştırmamıza katıldığınız için teşekkür ederiz.",
@@ -260,14 +291,10 @@ const FACULTIES = ["Atatürk Eğitim Fakültesi","Fen Fakültesi","Finansal Bili
 function gForm(key){
   const s = "_" + key;
   const qs = [
-    {id:"G1_endise"+s, type:"scale", min:1, max:7, label:"Senaryodaki sağlık durumu sizi ne kadar endişelendirirdi?", minLabel:"Hiç endişelendirmezdi", maxLabel:"Çok fazla endişelendirirdi"},
+    {id:"G1_endise"+s, type:"scale", min:1, max:7, label:"Senaryonun başında anlatılan sağlık durumu sizi ne kadar endişelendirirdi?", minLabel:"Hiç endişelendirmezdi", maxLabel:"Çok fazla endişelendirirdi"},
     {id:"G2_utanc"+s, type:"scale", min:1, max:7, label:"Bu senaryodaki sağlık sorununu bir hekimle yüz yüze konuşmak sizi ne kadar utandırırdı?", minLabel:"Hiç utandırmazdı", maxLabel:"Çok fazla utandırırdı"},
     {id:"G3_guven"+s, type:"scale", min:1, max:7, label:"Danışmanlık kaynağının verdiği yanıtlara ne kadar güvendiniz?", minLabel:"Hiç güvenmedim", maxLabel:"Tamamen güvendim"},
-    {id:"G4_gercekcilik"+s, type:"scale", min:1, max:7, label:"Bu senaryoyu ne kadar gerçekçi buldunuz?", minLabel:"Hiç gerçekçi bulmadım", maxLabel:"Tamamen gerçekçi buldum"},
     {id:"G4p_anlasilirlik"+s, type:"scale", min:1, max:7, label:"Bu senaryoda anlatılanları ne kadar kolay anladınız?", minLabel:"Hiç anlaşılır değildi", maxLabel:"Tamamen anlaşılırdı", showIf:()=>SET.pilot},
-    {id:"G5_anlatma"+s, type:"radio", label:"Bu sağlık sorunu nedeniyle bir hekime başvursaydınız yakınmanızı nasıl anlatırdınız?", options:[
-      {v:1,l:"Kendiliğimden, tüm ayrıntılarıyla anlatırdım."},{v:2,l:"Kendiliğimden anlatırdım ancak bazı ayrıntıları paylaşmazdım."},
-      {v:3,l:"Yalnızca hekim sorarsa anlatırdım."},{v:4,l:"Hekim sorsa bile anlatmak istemezdim."}]},
     {id:"G6_kaynaktercih"+s, type:"radio", label:"Benzer bir sağlık sorununu gerçek yaşamda yaşasaydınız ilk olarak hangi kaynağa başvururdunuz?", options:[
       {v:1,l:"ChatGPT gibi bir yapay zeka sohbet uygulaması"},{v:2,l:"İnternetteki diğer bilgi kaynakları"},{v:3,l:"Bir sağlık profesyoneli"},
       {v:4,l:"Aile üyeleri, arkadaşlar veya yakın çevrem"},{v:5,l:"Herhangi bir kaynağa danışmadan bir süre beklerdim"},{v:6,l:"Diğer",other:true}]}
@@ -277,7 +304,7 @@ function gForm(key){
 
 const SCREENS = {
   A1:{sec:"Bölüm A · Onam", title:"Bilgilendirilmiş gönüllü olur",
-    intro:"Bu araştırmada üniversite öğrencilerinin dijital sağlık danışmanlığını nasıl değerlendirdikleri ve kurgusal sağlık sorunları karşısında nasıl kararlar verdikleri incelenmektedir. Araştırma Marmara Üniversitesi Klinik Araştırmalar Etik Kurulu, 01 tarih, 01 karar no onayıyla yürütülmektedir.",
+    intro:"Bu araştırmada üniversite öğrencilerinin dijital sağlık danışmanlığını nasıl değerlendirdikleri ve kurgusal sağlık sorunları karşısında nasıl kararlar verdikleri incelenmektedir. Araştırma Marmara Üniversitesi Klinik Araştırmalar Etik Kurulu, 24.11.2026 tarih, 09.2026.26-0946 karar no onayıyla yürütülmektedir.",
     html:'<div class="consent" tabindex="0">'+CONSENT.map(p=>"<p>"+p+"</p>").join("")+"</div>",
     questions:[{id:"A1", type:"radio", label:"Kararınız", options:[
       {v:"kabul",l:"Bilgilendirme metnini okudum, 18 yaşından büyüğüm ve araştırmaya katılmayı kabul ediyorum."},
@@ -299,13 +326,16 @@ const SCREENS = {
       {id:"B3", type:"radio", label:"Kaçıncı sınıfta öğrenim görüyorsunuz?", options:["Hazırlık","1","2","3","4","5 veya üzeri","Lisansüstü"]},
       {id:"B4", type:"radio", label:"İlişki durumunuz nedir?", options:["Romantik bir ilişkim yok","Romantik bir ilişkim var","Evliyim","Diğer",NA]},
       {id:"B5", type:"radio", label:"Hekim tarafından tanı konmuş, uzun süreli bir sağlık sorununuz var mı?", options:ynn},
+      // B5a: yalnızca B5 = Evet ise görünür. Sheet'e her hastalık grubu ayrı 0/1 sütunu olarak yazılır (bkz. flat()).
+      {id:"B5a", type:"check", label:"Sağlık sorununuz aşağıdaki hastalık gruplarından hangisine veya hangilerine dahildir?", help:"Birden fazla seçenek işaretleyebilirsiniz.", showIf:a=>a.B5==="Evet",
+        bin:["endokrin","sindirim","kalp_damar","solunum","norolojik","romatolojik","diger","belirtmek_istemiyorum"], options:[
+        "Endokrin ve metabolik hastalıklar (diyabet, tiroid hastalıkları vb.)","Sindirim sistemi hastalıkları (reflü, gastrit vb.)","Kalp ve damar hastalıkları","Solunum sistemi hastalıkları (astım vb.)","Nörolojik hastalıklar","Romatolojik ve kas-iskelet sistemi hastalıkları",{v:"Diğer",l:"Diğer",other:true},{v:NA,l:NA,excl:true}]},
       {id:"B6", type:"radio", label:"Düzenli olarak kullandığınız bir ilaç var mı?", options:ynn},
-      {id:"B7", type:"radio", label:"Çalışma durumunuz nedir?", options:["Çalışmıyorum","Yarı zamanlı çalışıyorum","Tam zamanlı çalışıyorum",NA]},
-      {id:"B8", type:"radio", label:"Hayatınızın büyük bölümünü hangi yerleşim biriminde geçirdiniz?", options:["Büyükşehir","İl merkezi","İlçe merkezi","Kasaba veya köy",NA]},
-      {id:"B9", type:"radio", label:"Hanenizin gelir durumunu nasıl değerlendirirsiniz?", options:["Gelir giderden az","Gelir gidere denk","Gelir giderden fazla",NA]}]},
+      {id:"psikiyatri_basvuru", type:"radio", label:"Daha önce ruh sağlığınızla ilgili bir nedenle psikiyatri hekimine başvurdunuz mu?", options:[
+        {v:"hayir",l:"Hayır, hiç başvurmadım."},{v:"evet_bir_yildan_once",l:"Evet, ancak son bir yıl içinde başvurmadım."},{v:"evet_son_bir_yil",l:"Evet, son bir yıl içinde başvurdum."},{v:"belirtmek_istemiyorum",l:"Belirtmek istemiyorum."}]}]},
   C:{sec:"Bölüm C", title:"Sağlık hizmetlerine erişim ve önceki deneyimler", questions:[
-      {id:"C1", type:"scale", min:1, max:5, label:"İhtiyaç duyduğunuzda aile hekiminize ulaşmak sizin için ne kadar kolaydır?", minLabel:"Çok zor", maxLabel:"Çok kolay"},
-      {id:"C2", type:"scale", min:1, max:5, label:"İhtiyaç duyduğunuzda bir uzman hekimden randevu almak sizin için ne kadar kolaydır?", minLabel:"Çok zor", maxLabel:"Çok kolay"},
+      {id:"C1", type:"scale", min:1, max:5, label:"İhtiyaç duyduğunuzda bir hekime başvurmak sizin için ne kadar kolaydır?", minLabel:"Çok zor", maxLabel:"Çok kolay"},
+      {id:"saglik_belirsizlik", type:"scale", min:0, max:10, label:"Sağlığınızla ilgili bir durumun nedenini tam olarak bilememek sizi ne ölçüde rahatsız eder?", minLabel:"Hiç rahatsız etmez", maxLabel:"Son derece rahatsız eder"},
       {id:"C3", type:"radio", label:"Son bir yıl içinde en az bir ay süren ve sizi rahatsız eden bir cinsel sağlık sorunu yaşadınız mı?", options:ynn},
       {id:"C4", type:"radio", label:"Bu sorun nedeniyle bir sağlık profesyoneline başvurdunuz mu?", options:ynn, showIf:a=>a.C3==="Evet"},
       {id:"C5", type:"check", label:"Başvurmamanızda hangi nedenler etkili oldu?", help:"Birden fazla seçenek işaretlenebilir.", showIf:a=>a.C4==="Hayır", options:[
@@ -313,9 +343,7 @@ const SCREENS = {
       {id:"C6", type:"radio", label:"ChatGPT ve benzeri üretken yapay zeka araçlarını ne sıklıkla kullanıyorsunuz?", options:["Hiç kullanmadım","Nadiren (ayda bir kezden az)","Ayda birkaç kez","Haftada birkaç kez","Her gün veya hemen her gün"]},
       {id:"C7", type:"radio", label:"Daha önce bir sağlık sorununuz hakkında yapay zekaya danıştınız mı?", options:["Evet","Hayır","Hatırlamıyorum"], showIf:a=>a.C6 && a.C6!=="Hiç kullanmadım"},
       {id:"C8", type:"radio", label:"Cinsel sağlıkla ilgili bir konuda yapay zekaya danıştınız mı?", options:ynn, showIf:a=>a.C7==="Evet"},
-      {id:"C9", type:"radio", label:"Yapay zekadan sağlıkla ilgili bilgi aldıktan sonra bir sağlık profesyoneline başvurma kararınız nasıl etkilendi?", showIf:a=>a.C7==="Evet", options:["Daha erken başvurmaya karar verdim","Başvurmayı erteledim","Başvurmamaya karar verdim","Kararım değişmedi","Zaten başvurmayı düşünmüyordum","Hatırlamıyorum"]},
-      {id:"C10", type:"check", label:"Sağlıkla ilgili bir konuda yapay zekaya danışmayı neden tercih ettiniz?", help:"Birden fazla seçenek işaretlenebilir.", showIf:a=>a.C7==="Evet", options:[
-        "Hızlı ve her an ulaşılabilir olduğu için","Ücretsiz olduğu için","Kimliğimi açıklamam gerekmediği için","Utanmadan ya da yargılanmadan sorabildiğim için","Hekime gitmem gerekip gerekmediğini anlamak için","Hekim randevusu almak zor olduğu için","Açıklamalarını anlaşılır bulduğum için",{v:"Diğer",l:"Diğer",other:true},{v:NA,l:NA,excl:true}]}]},
+      {id:"C9", type:"radio", label:"Yapay zekadan sağlıkla ilgili bilgi aldıktan sonra bir sağlık profesyoneline başvurma kararınız nasıl etkilendi?", showIf:a=>a.C7==="Evet", options:["Daha erken başvurmaya karar verdim","Başvurmayı erteledim","Başvurmamaya karar verdim","Kararım değişmedi","Zaten başvurmayı düşünmüyordum","Hatırlamıyorum"]}]},
   D1:{sec:"Bölüm D", title:"Cinsel Öz-Bilinç Ölçeği: Cinsel Utangaçlık",
     intro:"Lütfen aşağıdaki soruları yanıtlarken eğer cinsel olarak daha önce aktifleşmediyseniz, aktif olsaydınız nasıl hissedebileceğinizi düşünerek yanıt veriniz. Eğer daha önce cinsel olarak hiç aktif olmadıysanız ve mastürbasyon yapıyorsanız partner ile ilişkili soruları kendi bedeniniz ile ilişkinizi düşünerek yanıt veriniz. Eğer cinsel olarak hiç aktif olmadıysanız ve hiç mastürbasyon yapmıyorsanız ‘0’ seçeneğini işaretleyiniz.",
     questions:[{id:"SSCS", type:"likert", scale:[1,2,3,4,5], extra:[0], minLabel:"1 = Hiç katılmıyorum", maxLabel:"5 = Tamamen katılıyorum", items:[
@@ -327,22 +355,14 @@ const SCREENS = {
   H2:{sec:"Bölüm H", title:"Danışmanlık kaynağı hakkında", questions:[
       {id:"H2_manip", type:"radio", label:"Senaryolarda size sağlıkla ilgili yanıtları hangi kaynağın verdiği belirtildi?", options:[{v:"yz",l:"Yapay zeka destekli sağlık asistanı"},{v:"hekim",l:"Uzman hekim"},{v:"hatirlamiyorum",l:"Hatırlamıyorum"}]},
       {id:"H3_inanma", type:"scale", min:1, max:7, label:"Yanıtların gerçekten size belirtilen danışmanlık kaynağı tarafından hazırlandığına ne kadar inandınız?", minLabel:"Hiç inanmadım", maxLabel:"Tamamen inandım"}]},
-  I1:{sec:"Bölüm I", title:"Belirsizliğe Tahammülsüzlük Ölçeği (BTÖ-12)",
-    intro:"Lütfen aşağıdaki maddelere ne kadar katıldığınızı gösteren seçeneklerden size en uygun olanını işaretleyiniz.",
-    questions:[{id:"BTO", type:"likert", labels:["Bana hiç uygun değil","Bana çok az uygun","Bana biraz uygun","Bana çok uygun","Bana tamamen uygun"], items:[
-      "Beklenmedik olaylar canımı çok sıkar.","Bir durumda ihtiyacım olan tüm bilgilere sahip değilsem sinirlerim bozulur.","İnsan sürprizlerden kaçınmak için daima ileriye bakmalıdır.","En iyi planlamayı yapsam bile beklenmedik küçük bir olay her şeyi mahvedebilir.","Geleceğin bana neler getireceğini her zaman bilmek isterim.","Bir duruma hazırlıksız yakalanmaya katlanamam.","Her şeyi önceden ayrıntılı bir şekilde organize edebilmeliyim.","Belirsizlik beni hayatı dolu dolu yaşamaktan alıkoyar.","Harekete geçme zamanı geldiğinde, belirsizlik elimi kolumu bağlar.","Belirsizlik yaşadığımda pek iyi çalışamam.","En küçük bir şüphe bile hareket etmemi engeller.","Tüm belirsiz durumlardan uzak durmak zorundayım."]}]},
-  I2:{sec:"Bölüm I", title:"Avrupa Sağlık Okuryazarlığı Ölçeği Kısa Form (HLS-EU-Q6)",
-    intro:"Aşağıdakileri yapmak sizin için ne kadar kolay ya da zordur?",
-    questions:[{id:"HLS", type:"likert", labels:["Çok zor","Zor","Kolay","Çok kolay"], items:[
-      "Farklı bir doktordan ikinci bir görüş almanız gerekebileceğine karar vermek","Hastalığınızla ilgili karar verirken doktorun size verdiği bilgileri kullanmak","Stres veya depresyon gibi ruh sağlığı sorunlarının nasıl yönetileceği hakkında bilgi edinmek","Sağlık riskleri hakkında medyada yer alan bilgilerin güvenilir olduğuna karar vermek (Örn: TV, internet ve diğer medya)","Ruh sağlığınız için iyi olan aktiviteler hakkında bilgi edinmek (Örn: meditasyon, egzersiz, yürüyüş, pilates vb.)","Nasıl daha sağlıklı olunacağına dair medyada yer alan bilgileri anlamak (Örn: internet, gazeteler, dergiler)"]}]},
-  J:{sec:"Bölüm J", title:"Son bir soru", questions:[
+  I:{sec:"Bölüm I", title:"Son bir soru", questions:[
       {id:"J1", type:"radio", label:"Bu araştırmadaki soruları ve senaryoları ne kadar dikkatle okuduğunuzu ve yanıtladığınızı düşünüyorsunuz?", help:"Vereceğiniz yanıt araştırmaya katılımınızı hiçbir şekilde etkilemeyecektir.", options:["Dikkatle","Kısmen dikkatle","Dikkatsizce"]}]}
 };
 
 const STEPS = [
   ["A1","A · Onam"],["A2","A · Uygunluk"],["B","B · Sosyodemografik"],["C","C · Erişim ve deneyim"],["D1","D1 · Cinsel utangaçlık"],["D2","D2 · AIAS-4"],
   ["E","E · Kaynak tanıtımı"],["S1","F · Birinci senaryo"],["G1","G · Birinci senaryo formu"],["S2","F · İkinci senaryo"],["G2","G · İkinci senaryo formu"],
-  ["H2","H · Kontrol"],["I1","I1 · BTÖ-12"],["I2","I2 · HLS-EU-Q6"],["J","J · Dikkat"],["K","K · Bilgilendirme"],["END","Bitiş (veri kaydı)"]
+  ["H2","H · Kontrol"],["I","I · Dikkat"],["J","J · Bilgilendirme"],["END","Bitiş (veri kaydı)"]
 ];
 
 /* ================= DURUM ================= */
@@ -379,7 +399,14 @@ async function post(body){
 // Yanıtları tek satırlık düz bir kayda çevirir (Sheet'te her alan bir sütun).
 function flat(){
   const o = {};
-  for(const k in A){ const v = A[k]; o[k] = Array.isArray(v) ? v.join(" | ") : v; }
+  for(const k in A){ if(k==="B5a"||k==="B5a_diger") continue; const v = A[k]; o[k] = Array.isArray(v) ? v.join(" | ") : v; }
+  // Hastalık grupları: her grup ayrı 0/1 sütunu. Soru gösterilmediyse (B5 "Evet" değilse) sütunlar boş kalır;
+  // gösterilip "Belirtmek istemiyorum" seçildiyse B5a_belirtmek_istemiyorum = 1, diğerleri 0 olur.
+  if(A.B5!==undefined){
+    const q = SCREENS.B.questions.find(x=>x.id==="B5a"), sel = A.B5==="Evet" && Array.isArray(A.B5a) ? A.B5a : null;
+    q.options.map(optOf).forEach((op,i)=>{ o["B5a_"+q.bin[i]] = sel ? (sel.includes(op.v)?1:0) : ""; });
+    o.B5a_diger_metin = sel && sel.includes("Diğer") ? (A.B5a_diger||"") : "";
+  }
   for(const key in S.senaryolar){
     const x = S.senaryolar[key];
     o[key+"_sunum_sirasi"] = x.sunum_sirasi;
@@ -548,12 +575,12 @@ function renderForm(def, onNext, btnLabel){
   return btn;
 }
 function showExit(msg){
-  S.cikis = msg; curQs=[];
+  S.cikis = msg; curQs=[]; document.body.classList.remove("gp-page");
   const app=$("#app"); app.innerHTML="";
   app.append(h("h1",null,"Teşekkür ederiz"), h("div",{class:"sheet"},h("p",{style:"margin:0"},msg)));
   $("#bar").style.width="100%"; window.scrollTo(0,0);
 }
-const NEED_ASSIGN = ["E","S1","G1","S2","G2","H2","I1","I2","J","K","END"];
+const NEED_ASSIGN = ["E","S1","G1","S2","G2","H2","I","J","END"];
 function go(i){
   runToken++; const token = runToken; stepIx=i;
   const id = STEPS[i][0];
@@ -570,6 +597,7 @@ function renderWait(){
 }
 function show(i){
   const id = STEPS[i][0], next = ()=>go(i+1);
+  document.body.classList.toggle("gp-page", (id==="S1"||id==="S2") && !!S.atama && S.atama.kaynak==="yz");
   if(i>=1 && id!=="END") save("devam", id);   // her ekran geçişinde ara kayıt
   if(SCREENS[id]){
     const def = SCREENS[id];
@@ -580,7 +608,7 @@ function show(i){
   } else if(id==="E") renderIntro(next);
   else if(id==="S1"||id==="S2") renderScenario(id==="S1"?1:2, next);
   else if(id==="G1"||id==="G2") renderForm(gForm(scenarioKey(id==="G1"?1:2)), next);
-  else if(id==="K") renderDebrief(next);
+  else if(id==="J") renderDebrief(next);
   else if(id==="END") renderEnd();
   window.scrollTo(0,0);
 }
@@ -595,14 +623,14 @@ function renderIntro(next){
     h("div",{class:"actions"},btn));
 }
 function renderDebrief(next){
-  const def = {sec:"Bölüm K", title:"Bilgilendirme", html:DEBRIEF.map(p=>"<p>"+p+"</p>").join(""), questions:[]};
+  const def = {sec:"Bölüm J", title:"Bilgilendirme", html:DEBRIEF.map(p=>"<p>"+p+"</p>").join(""), questions:[]};
   const warn = h("p",{style:"display:none;color:var(--err);text-align:right;margin:8px 0 0"},"Yanıtlarınız gönderilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.");
   const btn = renderForm(def, async ()=>{
     S.bitis = new Date().toISOString();
     if(!PROD){ next(); return; }
     btn.disabled = true; btn.textContent = "Gönderiliyor…"; warn.style.display = "none";
     let ok = false;
-    for(let t=0; t<3 && !ok; t++){ ok = await save("tamamlandi","K"); if(!ok) await sleep(1500); }
+    for(let t=0; t<3 && !ok; t++){ ok = await save("tamamlandi","J"); if(!ok) await sleep(1500); }
     if(ok) next();
     else { btn.disabled = false; btn.textContent = "Tekrar gönder"; warn.style.display = "block"; }
   }, "Gönder");
@@ -615,20 +643,20 @@ async function renderScenario(n, next){
   const rec = S.senaryolar[key] = {sunum_sirasi:n, kararlar:[], yeniden_danisma:{1:0,2:0,3:0}, randevu_asamasi:null, ulasilan_asama:1, son_karar:null, zamaninda_basvuru:0, yeniden_danisma_sayisi:0};
   curQs=[];
   const app=$("#app"); app.innerHTML="";
-  const ms = kaynak==="hekim";  // hekim koşulu: mesajlaşma uygulaması görünümü
+  const ms = kaynak==="hekim";  // hekim koşulu: mesajlaşma uygulaması görünümü; yapay zeka koşulu: sade sohbet görünümü (gp)
   const stamp = ()=> new Date().toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"});
   const TICKS = '<svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 6l3 3 6-7.5M6.5 8.2l.8.8 6-7.5"/></svg>';
   const BACK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
   const statusEl = h("small",null,src.sub);
   const feed = h("div",{class:"feed","aria-live":"polite"}), choices = h("div",{class:"choices",hidden:true});
   app.append(h("p",{class:"sec"},n===1?"Birinci sağlık durumu":"İkinci sağlık durumu"),
-    h("div",{class:ms?"chat ms":"chat"}, h("div",{class:"chat-head"}, ms?h("span",{class:"back",html:BACK}):null, h("span",{class:"avatar",html:ICON[kaynak]}), h("div",null,h("b",null,src.name),statusEl)), feed, choices));
+    h("div",{class:ms?"chat ms":"chat gp"}, h("div",{class:"chat-head"}, ms?h("span",{class:"back",html:BACK}):null, ms?h("span",{class:"avatar",html:ICON[kaynak]}):null, h("div",null,h("b",null,src.name),statusEl)), feed, choices));
   const alive = ()=>token===runToken;
   const push = el => { feed.append(el); el.scrollIntoView({behavior:"smooth",block:"nearest"}); return el; };
   const reply = async (content)=>{
-    const bub = h("div",{class:"bub"}, h("span",{class:"typing","aria-label":"yazıyor"},h("i"),h("i"),h("i")));
+    const bub = h("div",{class:ms?"bub":"ai"}, h("span",{class:"typing","aria-label":"yazıyor"},h("i"),h("i"),h("i")));
     if(ms){ push(h("div",{class:"msg-row"},bub)); statusEl.textContent="yazıyor…"; }
-    else push(h("div",null, h("p",{class:"who"},src.name), h("div",{class:"msg-row"}, h("span",{class:"avatar",html:ICON[kaynak]}), bub)));
+    else push(bub);   // yapay zeka koşulu: balon, simge ve ad etiketi yok
     if(SET.delay) await sleep(1500);
     if(!alive()) return;
     statusEl.textContent = src.sub;
@@ -642,8 +670,8 @@ async function renderScenario(n, next){
     choices.append(h("p",null,CHOICE_Q));
     const t0 = performance.now();
     CHOICES.forEach(c=>{
+      if(c.v==="tekrar_sor" && rec.yeniden_danisma[stage]>0) return;   // her aşamada en fazla bir kez; kullanıldıysa seçenek gösterilmez
       const b = h("button",{class:"choice",type:"button"},c.l);
-      if(c.v==="tekrar_sor" && rec.yeniden_danisma[stage]>0){ b.disabled=true; b.title="Bu aşamada yeniden danışma hakkınızı kullandınız."; }
       b.addEventListener("click",()=>{ choices.hidden=true; res({v:c.v, ms:Math.round(performance.now()-t0)}); });
       choices.append(b);
     });
