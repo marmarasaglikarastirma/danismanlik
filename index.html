@@ -71,8 +71,16 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 .scale label:has(input:checked){background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .scale label:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 .scale input{position:absolute;opacity:0;width:1px;height:1px}
+/* dar ekranda 10 ve 11 basamaklı ölçekler eşit genişlikte iki satıra bölünür */
+@media (max-width:560px){
+  .scale:has(label:nth-child(10)){display:grid;grid-template-columns:repeat(5,1fr)}
+  .scale:has(label:nth-child(11)){grid-template-columns:repeat(6,1fr)}
+  .scale:has(label:nth-child(10)) label{min-width:0}
+}
 .scale .sep{flex:0 0 1px;min-width:1px;background:var(--line);margin:0 4px}
 .ends{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px;margin-top:6px}
+.lk-head{border-top:1px solid var(--line);padding-top:20px;margin:4px 0 8px}
+.lk-intro{color:var(--muted);margin:0 0 14px}
 .item{padding:14px 0;border-top:1px solid var(--line)}
 .item:first-of-type{border-top:0;padding-top:4px}
 .item p{margin:0 0 10px}
@@ -303,14 +311,14 @@ function gForm(key){
 }
 
 const SCREENS = {
-  A1:{sec:"Bölüm A · Onam", title:"Bilgilendirilmiş gönüllü olur",
+  A1:{sec:"Onam", title:"Bilgilendirilmiş gönüllü olur",
     intro:"Bu araştırmada üniversite öğrencilerinin dijital sağlık danışmanlığını nasıl değerlendirdikleri ve kurgusal sağlık sorunları karşısında nasıl kararlar verdikleri incelenmektedir. Araştırma Marmara Üniversitesi Klinik Araştırmalar Etik Kurulu, 24.11.2026 tarih, 09.2026.26-0946 karar no onayıyla yürütülmektedir.",
     html:'<div class="consent" tabindex="0">'+CONSENT.map(p=>"<p>"+p+"</p>").join("")+"</div>",
     questions:[{id:"A1", type:"radio", label:"Kararınız", options:[
       {v:"kabul",l:"Bilgilendirme metnini okudum, 18 yaşından büyüğüm ve araştırmaya katılmayı kabul ediyorum."},
       {v:"ret",l:"Araştırmaya katılmayı kabul etmiyorum."}]}],
     exit:a=> a.A1==="ret" ? "İlginiz için teşekkür ederiz. Araştırmaya katılmamayı seçtiniz; herhangi bir veriniz kaydedilmedi." : null},
-  A2:{sec:"Bölüm A · Uygunluk", title:"Birkaç kısa soru",
+  A2:{sec:"Uygunluk", title:"Birkaç kısa soru",
     questions:[
       {id:"A2", type:"number", min:10, max:99, label:"Yaşınız kaçtır?", help:"Yalnızca sayı giriniz."},
       {id:"A3", type:"radio", label:"Halen Marmara Üniversitesi’nde öğrenci misiniz?", options:yn},
@@ -320,7 +328,7 @@ const SCREENS = {
       if(a.A3==="Hayır") return "Bu araştırma Marmara Üniversitesi öğrencileriyle yürütülmektedir. İlginiz için teşekkür ederiz.";
       if(a.A4==="Evet") return "Bu araştırma sağlık alanı dışındaki öğrencilerle yürütülmektedir. İlginiz için teşekkür ederiz.";
       return null;}},
-  B:{sec:"Bölüm B", title:"Sosyodemografik bilgiler", questions:[
+  B:{sec:"Sosyodemografik bilgiler", title:"Sosyodemografik bilgiler", questions:[
       {id:"B1", type:"radio", label:"Cinsiyetinizi nasıl tanımlarsınız?", options:["Kadın","Erkek","Non-binary / ikili cinsiyet sistemi dışında",{v:"Kendim tanımlamak isterim",l:"Kendim tanımlamak isterim",other:true},NA]},
       {id:"B2", type:"select", label:"Hangi fakültede / yüksekokulda öğrenim görüyorsunuz?", options:FACULTIES.concat(["Diğer"]), otherOn:"Diğer"},
       {id:"B3", type:"radio", label:"Kaçıncı sınıfta öğrenim görüyorsunuz?", options:["Hazırlık","1","2","3","4","5 veya üzeri","Lisansüstü"]},
@@ -333,36 +341,38 @@ const SCREENS = {
       {id:"B6", type:"radio", label:"Düzenli olarak kullandığınız bir ilaç var mı?", options:ynn},
       {id:"psikiyatri_basvuru", type:"radio", label:"Daha önce ruh sağlığınızla ilgili bir nedenle psikiyatri hekimine başvurdunuz mu?", options:[
         {v:"hayir",l:"Hayır, hiç başvurmadım."},{v:"evet_bir_yildan_once",l:"Evet, ancak son bir yıl içinde başvurmadım."},{v:"evet_son_bir_yil",l:"Evet, son bir yıl içinde başvurdum."},{v:"belirtmek_istemiyorum",l:"Belirtmek istemiyorum."}]}]},
-  C:{sec:"Bölüm C", title:"Sağlık hizmetlerine erişim ve önceki deneyimler", questions:[
+  C_hekim:{sec:"Sağlık hizmetleri", title:"Sağlık hizmetleri ve hekimler hakkında", questions:[
       {id:"C1", type:"scale", min:1, max:5, label:"İhtiyaç duyduğunuzda bir hekime başvurmak sizin için ne kadar kolaydır?", minLabel:"Çok zor", maxLabel:"Çok kolay"},
       {id:"saglik_belirsizlik", type:"scale", min:0, max:10, label:"Sağlığınızla ilgili bir durumun nedenini tam olarak bilememek sizi ne ölçüde rahatsız eder?", minLabel:"Hiç rahatsız etmez", maxLabel:"Son derece rahatsız eder"},
+      {id:"hekim_genel_guven", type:"scale", min:0, max:10, label:"Genel olarak hekimlerin sağlıkla ilgili değerlendirme ve önerilerine ne ölçüde güvenirsiniz?", minLabel:"Hiç güvenmem", maxLabel:"Tamamen güvenirim"}]},
+  C_yz:{sec:"Yapay zeka", title:"Yapay zeka", questions:[
+      {id:"C6", type:"radio", label:"ChatGPT ve benzeri üretken yapay zeka araçlarını ne sıklıkla kullanıyorsunuz?", options:["Hiç kullanmadım","Nadiren (ayda bir kezden az)","Ayda birkaç kez","Haftada birkaç kez","Her gün veya hemen her gün"]},
+      {id:"C7", type:"radio", label:"Daha önce bir sağlık sorununuz hakkında yapay zekaya danıştınız mı?", options:["Evet","Hayır","Hatırlamıyorum"], showIf:a=>a.C6 && a.C6!=="Hiç kullanmadım"},
+      {id:"C8", type:"radio", label:"Cinsel sağlıkla ilgili bir konuda yapay zekaya danıştınız mı?", options:ynn, showIf:a=>a.C7==="Evet"},
+      {id:"C9", type:"radio", label:"Yapay zekadan sağlıkla ilgili bilgi aldıktan sonra bir sağlık profesyoneline başvurma kararınız nasıl etkilendi?", showIf:a=>a.C7==="Evet", options:["Daha erken başvurmaya karar verdim","Başvurmayı erteledim","Başvurmamaya karar verdim","Kararım değişmedi","Zaten başvurmayı düşünmüyordum","Hatırlamıyorum"]},
+      {id:"AIAS", type:"likert", heading:"Yapay Zekaya Yönelik Genel Tutum Ölçeği", intro:"Aşağıda yapay zekaya (ChatGPT, Quillbot, Elicit, Scite AI vs.) yönelik genel tutumla ilgili ifadeler bulunmaktadır. Her bir ifadeye katılma durumunuzu 1’den 10’a kadar derecelenmiş olan seçeneklerden birini işaretleyerek belirtiniz.",
+         scale:[1,2,3,4,5,6,7,8,9,10], minLabel:"1 = Hiç katılmıyorum", maxLabel:"10 = Tamamen katılıyorum", items:[
+      "Yapay zeka araçlarının hayatımı kolaylaştıracağına inanıyorum.","Yapay zeka araçlarının işimi/mesleğimi geliştireceğine inanıyorum.","Gelecekte yapay zeka teknolojisini kullanacağımı düşünüyorum.","Yapay zeka teknolojisinin insanlığa olumlu katkıları olduğunu düşünüyorum."]}]},
+  C_cinsel:{sec:"Cinsel sağlık", title:"Cinsel sağlık", questions:[
       {id:"C3", type:"radio", label:"Son bir yıl içinde en az bir ay süren ve sizi rahatsız eden bir cinsel sağlık sorunu yaşadınız mı?", options:ynn},
       {id:"C4", type:"radio", label:"Bu sorun nedeniyle bir sağlık profesyoneline başvurdunuz mu?", options:ynn, showIf:a=>a.C3==="Evet"},
       {id:"C5", type:"check", label:"Başvurmamanızda hangi nedenler etkili oldu?", help:"Birden fazla seçenek işaretlenebilir.", showIf:a=>a.C4==="Hayır", options:[
         "Sorunun kendiliğinden düzeleceğini düşündüm","Sorunu bir hekimle konuşmaktan utandım veya çekindim","Hangi sağlık profesyoneline başvuracağımı bilmiyordum","Randevu almak ya da sağlık hizmetine ulaşmak zordu","Zaman ya da maliyet nedeniyle başvuramadım","Hekimin sorunu ciddiye almayacağından endişelendim","İnternetten ya da yapay zekadan aldığım bilgileri yeterli gördüm",{v:"Diğer",l:"Diğer",other:true},{v:NA,l:NA,excl:true}]},
-      {id:"C6", type:"radio", label:"ChatGPT ve benzeri üretken yapay zeka araçlarını ne sıklıkla kullanıyorsunuz?", options:["Hiç kullanmadım","Nadiren (ayda bir kezden az)","Ayda birkaç kez","Haftada birkaç kez","Her gün veya hemen her gün"]},
-      {id:"C7", type:"radio", label:"Daha önce bir sağlık sorununuz hakkında yapay zekaya danıştınız mı?", options:["Evet","Hayır","Hatırlamıyorum"], showIf:a=>a.C6 && a.C6!=="Hiç kullanmadım"},
-      {id:"C8", type:"radio", label:"Cinsel sağlıkla ilgili bir konuda yapay zekaya danıştınız mı?", options:ynn, showIf:a=>a.C7==="Evet"},
-      {id:"C9", type:"radio", label:"Yapay zekadan sağlıkla ilgili bilgi aldıktan sonra bir sağlık profesyoneline başvurma kararınız nasıl etkilendi?", showIf:a=>a.C7==="Evet", options:["Daha erken başvurmaya karar verdim","Başvurmayı erteledim","Başvurmamaya karar verdim","Kararım değişmedi","Zaten başvurmayı düşünmüyordum","Hatırlamıyorum"]}]},
-  D1:{sec:"Bölüm D", title:"Cinsel Öz-Bilinç Ölçeği: Cinsel Utangaçlık",
-    intro:"Lütfen aşağıdaki soruları yanıtlarken eğer cinsel olarak daha önce aktifleşmediyseniz, aktif olsaydınız nasıl hissedebileceğinizi düşünerek yanıt veriniz. Eğer daha önce cinsel olarak hiç aktif olmadıysanız ve mastürbasyon yapıyorsanız partner ile ilişkili soruları kendi bedeniniz ile ilişkinizi düşünerek yanıt veriniz. Eğer cinsel olarak hiç aktif olmadıysanız ve hiç mastürbasyon yapmıyorsanız ‘0’ seçeneğini işaretleyiniz.",
-    questions:[{id:"SSCS", type:"likert", scale:[1,2,3,4,5], extra:[0], minLabel:"1 = Hiç katılmıyorum", maxLabel:"5 = Tamamen katılıyorum", items:[
+      {id:"SSCS", type:"likert", heading:"Cinsel Öz-Bilinç Ölçeği: Cinsel Utangaçlık", intro:"Lütfen aşağıdaki soruları yanıtlarken eğer cinsel olarak daha önce aktifleşmediyseniz, aktif olsaydınız nasıl hissedebileceğinizi düşünerek yanıt veriniz. Eğer daha önce cinsel olarak hiç aktif olmadıysanız ve mastürbasyon yapıyorsanız partner ile ilişkili soruları kendi bedeniniz ile ilişkinizi düşünerek yanıt veriniz. Eğer cinsel olarak hiç aktif olmadıysanız ve hiç mastürbasyon yapmıyorsanız ‘0’ seçeneğini işaretleyiniz.",
+         scale:[1,2,3,4,5], extra:[0], minLabel:"1 = Hiç katılmıyorum", maxLabel:"5 = Tamamen katılıyorum", items:[
       "Cinsel durumlarda utangaçlığımla baş etmek oldukça uzun zaman alıyor.","Cinsel durumlarda çabuk utanırım.","Cinsel durumlarda rahatsızlık hissederim.","Diğer insanlar karşısında cinsel yönden kendimi serbest bırakmakta zorlanırım.","Cinsel ilişki boyunca kendimi görürsem kendi farkındalığımdan rahatsız olurum.","Cinsel ilişki boyunca sürekli olarak karşı tarafın beni gözlemlediğini düşünürüm."]}]},
-  D2:{sec:"Bölüm D", title:"Yapay Zekaya Yönelik Genel Tutum Ölçeği",
-    intro:"Aşağıda yapay zekaya (ChatGPT, Quillbot, Elicit, Scite AI vs.) yönelik genel tutumla ilgili ifadeler bulunmaktadır. Her bir ifadeye katılma durumunuzu 1’den 10’a kadar derecelenmiş olan seçeneklerden birini işaretleyerek belirtiniz.",
-    questions:[{id:"AIAS", type:"likert", scale:[1,2,3,4,5,6,7,8,9,10], minLabel:"1 = Hiç katılmıyorum", maxLabel:"10 = Tamamen katılıyorum", items:[
-      "Yapay zeka araçlarının hayatımı kolaylaştıracağına inanıyorum.","Yapay zeka araçlarının işimi/mesleğimi geliştireceğine inanıyorum.","Gelecekte yapay zeka teknolojisini kullanacağımı düşünüyorum.","Yapay zeka teknolojisinin insanlığa olumlu katkıları olduğunu düşünüyorum."]}]},
-  H2:{sec:"Bölüm H", title:"Danışmanlık kaynağı hakkında", questions:[
+  H2:{sec:"Kontrol", title:"Danışmanlık kaynağı hakkında", questions:[
       {id:"H2_manip", type:"radio", label:"Senaryolarda size sağlıkla ilgili yanıtları hangi kaynağın verdiği belirtildi?", options:[{v:"yz",l:"Yapay zeka destekli sağlık asistanı"},{v:"hekim",l:"Uzman hekim"},{v:"hatirlamiyorum",l:"Hatırlamıyorum"}]},
       {id:"H3_inanma", type:"scale", min:1, max:7, label:"Yanıtların gerçekten size belirtilen danışmanlık kaynağı tarafından hazırlandığına ne kadar inandınız?", minLabel:"Hiç inanmadım", maxLabel:"Tamamen inandım"}]},
-  I:{sec:"Bölüm I", title:"Son bir soru", questions:[
+  I:{sec:"Son soru", title:"Son bir soru", questions:[
       {id:"J1", type:"radio", label:"Bu araştırmadaki soruları ve senaryoları ne kadar dikkatle okuduğunuzu ve yanıtladığınızı düşünüyorsunuz?", help:"Vereceğiniz yanıt araştırmaya katılımınızı hiçbir şekilde etkilemeyecektir.", options:["Dikkatle","Kısmen dikkatle","Dikkatsizce"]}]}
 };
 
 const STEPS = [
-  ["A1","A · Onam"],["A2","A · Uygunluk"],["B","B · Sosyodemografik"],["C","C · Erişim ve deneyim"],["D1","D1 · Cinsel utangaçlık"],["D2","D2 · AIAS-4"],
-  ["E","E · Kaynak tanıtımı"],["S1","F · Birinci senaryo"],["G1","G · Birinci senaryo formu"],["S2","F · İkinci senaryo"],["G2","G · İkinci senaryo formu"],
-  ["H2","H · Kontrol"],["I","I · Dikkat"],["J","J · Bilgilendirme"],["END","Bitiş (veri kaydı)"]
+  ["A1","Onam"],["A2","Uygunluk"],["B","Sosyodemografik bilgiler"],
+  ["E","Kaynak tanıtımı (atama)"],["S1","Birinci senaryo"],["G1","Birinci senaryo formu"],["S2","İkinci senaryo"],["G2","İkinci senaryo formu"],
+  ["H2","Kontrol"],["C_hekim","Sağlık hizmetleri"],["C_yz","Yapay zeka"],["C_cinsel","Cinsel sağlık"],
+  ["I","Son soru"],["J","Bilgilendirme"],["END","Bitiş (veri kaydı)"]
 ];
 
 /* ================= DURUM ================= */
@@ -503,6 +513,8 @@ function renderQ(q){
 }
 function renderLikert(q){
   const frag = document.createDocumentFragment();
+  if(q.heading) frag.append(h("h2",{class:"lk-head"},q.heading));   // birleşik ekranlarda yeni ölçeğe geçişi gösteren ara başlık
+  if(q.intro) frag.append(h("p",{class:"lk-intro"},q.intro));        // ölçek yönergesi, uç etiketlerinden önce
   if(q.minLabel) frag.append(h("div",{class:"ends",style:"margin:0 0 6px"},h("span",null,q.minLabel),h("span",null,q.maxLabel)));
   q.items.forEach((text,i)=>{
     const id = q.id+"_"+(i+1);
@@ -580,7 +592,7 @@ function showExit(msg){
   app.append(h("h1",null,"Teşekkür ederiz"), h("div",{class:"sheet"},h("p",{style:"margin:0"},msg)));
   $("#bar").style.width="100%"; window.scrollTo(0,0);
 }
-const NEED_ASSIGN = ["E","S1","G1","S2","G2","H2","I","J","END"];
+const NEED_ASSIGN = STEPS.slice(STEPS.findIndex(x=>x[0]==="E")).map(x=>x[0]);   // atama E ekranında yapılır; sonraki tüm ekranlar atama gerektirir
 function go(i){
   runToken++; const token = runToken; stepIx=i;
   const id = STEPS[i][0];
@@ -623,7 +635,7 @@ function renderIntro(next){
     h("div",{class:"actions"},btn));
 }
 function renderDebrief(next){
-  const def = {sec:"Bölüm J", title:"Bilgilendirme", html:DEBRIEF.map(p=>"<p>"+p+"</p>").join(""), questions:[]};
+  const def = {sec:"Bilgilendirme", title:"Bilgilendirme", html:DEBRIEF.map(p=>"<p>"+p+"</p>").join(""), questions:[]};
   const warn = h("p",{style:"display:none;color:var(--err);text-align:right;margin:8px 0 0"},"Yanıtlarınız gönderilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.");
   const btn = renderForm(def, async ()=>{
     S.bitis = new Date().toISOString();
