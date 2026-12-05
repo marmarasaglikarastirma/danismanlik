@@ -337,9 +337,10 @@ const SCREENS = {
       {id:"B5", type:"radio", label:"Hekim tarafından tanı konmuş, uzun süreli bir sağlık sorununuz var mı?", options:ynn},
       // B5a: yalnızca B5 = Evet ise görünür. Sheet'e her hastalık grubu ayrı 0/1 sütunu olarak yazılır (bkz. flat()).
       {id:"B5a", type:"check", label:"Sağlık sorununuz aşağıdaki hastalık gruplarından hangisine veya hangilerine dahildir?", help:"Birden fazla seçenek işaretleyebilirsiniz.", showIf:a=>a.B5==="Evet",
-        bin:["endokrin","sindirim","kalp_damar","solunum","norolojik","romatolojik","diger","belirtmek_istemiyorum"], options:[
-        "Endokrin ve metabolik hastalıklar (diyabet, tiroid hastalıkları vb.)","Sindirim sistemi hastalıkları (reflü, gastrit vb.)","Kalp ve damar hastalıkları","Solunum sistemi hastalıkları (astım vb.)","Nörolojik hastalıklar","Romatolojik ve kas-iskelet sistemi hastalıkları",{v:"Diğer",l:"Diğer",other:true},{v:NA,l:NA,excl:true}]},
+        bin:["endokrin","sindirim","kalp_damar","solunum","norolojik","romatolojik","psikiyatrik","diger","belirtmek_istemiyorum"], options:[
+        "Endokrin ve metabolik hastalıklar (diyabet, tiroid hastalıkları vb.)","Sindirim sistemi hastalıkları (reflü, gastrit vb.)","Kalp ve damar hastalıkları","Solunum sistemi hastalıkları (astım vb.)","Nörolojik hastalıklar","Romatolojik ve kas-iskelet sistemi hastalıkları","Psikiyatrik hastalıklar (depresyon, anksiyete bozukluğu vb.)",{v:"Diğer",l:"Diğer",other:true},{v:NA,l:NA,excl:true}]},
       {id:"B6", type:"radio", label:"Düzenli olarak kullandığınız bir ilaç var mı?", options:ynn},
+      {id:"B6a", type:"text", label:"Düzenli olarak kullandığınız ilacı/ilaçları yazınız.", showIf:a=>a.B6==="Evet"},
       {id:"psikiyatri_basvuru", type:"radio", label:"Daha önce ruh sağlığınızla ilgili bir nedenle psikiyatri hekimine başvurdunuz mu?", options:[
         {v:"hayir",l:"Hayır, hiç başvurmadım."},{v:"evet_bir_yildan_once",l:"Evet, ancak son bir yıl içinde başvurmadım."},{v:"evet_son_bir_yil",l:"Evet, son bir yıl içinde başvurdum."},{v:"belirtmek_istemiyorum",l:"Belirtmek istemiyorum."}]}]},
   C_hekim:{sec:"Sağlık hizmetleri", title:"Sağlık hizmetleri ve hekimler hakkında", questions:[
@@ -542,7 +543,7 @@ function refresh(){
     const w = document.querySelector('[data-q="'+q.id+'"]'); if(!w) return;
     const vis = !q.showIf || q.showIf(A);
     if(!vis && !w.hidden){
-      w.querySelectorAll("input").forEach(i=>{ if(i.type==="radio"||i.type==="checkbox") i.checked=false; else i.value=""; });
+      w.querySelectorAll("input,textarea").forEach(i=>{ if(i.type==="radio"||i.type==="checkbox") i.checked=false; else i.value=""; });
       delete A[q.id]; delete A[q.id+"_diger"];
     }
     w.hidden = !vis;
@@ -558,7 +559,7 @@ function answered(q){
   const v = A[q.id];
   if(q.type==="check") return Array.isArray(v) && v.length>0;
   if(q.type==="number") return typeof v==="number" && !isNaN(v);
-  return v!==undefined && v!=="";
+  return typeof v==="string" ? v.trim()!=="" : v!==undefined;
 }
 function validate(){
   if(SET.noval) return true;
