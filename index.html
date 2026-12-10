@@ -548,7 +548,8 @@ function refresh(){
     }
     w.hidden = !vis;
     w.querySelectorAll("input.other[data-other-for]").forEach(t=>{
-      const v = A[q.id]; const on = Array.isArray(v) ? v.includes(t.dataset.otherFor) : v===t.dataset.otherFor;
+      const v = A[q.id]; const on = Array.isArray(v) ? v.map(String).includes(t.dataset.otherFor) : String(v)===t.dataset.otherFor;   // seçenek değeri sayı da olabilir (ör. 6)
+      if(!on && !t.hidden){ t.value=""; delete A[q.id+"_diger"]; }   // "Diğer" bırakılırsa yazılan metin silinir
       t.hidden = !on;
     });
     if(answered(q)) w.classList.remove("err");
