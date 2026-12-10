@@ -322,11 +322,11 @@ const SCREENS = {
   A2:{sec:"Uygunluk", title:"Birkaç kısa soru",
     questions:[
       {id:"A2", type:"number", min:10, max:99, label:"Yaşınız kaçtır?", help:"Yalnızca sayı giriniz."},
-      {id:"A3", type:"radio", label:"Halen Marmara Üniversitesi’nde öğrenci misiniz?", options:yn},
+      {id:"A3", type:"radio", label:"Üniversite öğrencisi misiniz?", options:yn},
       {id:"A4", type:"radio", label:"Sağlık alanında bir programda öğrenim görüyor musunuz ya da bir sağlık mesleğinde çalışıyor musunuz?", help:"Örnek: tıp, diş hekimliği, eczacılık, hemşirelik, ebelik, fizyoterapi, beslenme ve diyetetik, sağlık meslek yüksekokulu programları.", options:yn}],
     exit:a=>{
       if(a.A2!==undefined && Number(a.A2)<18) return "Bu araştırma 18 yaş ve üzerindeki katılımcılarla yürütülmektedir. İlginiz için teşekkür ederiz.";
-      if(a.A3==="Hayır") return "Bu araştırma Marmara Üniversitesi öğrencileriyle yürütülmektedir. İlginiz için teşekkür ederiz.";
+      if(a.A3==="Hayır") return "Bu araştırma üniversite öğrencileriyle yürütülmektedir. İlginiz için teşekkür ederiz.";
       if(a.A4==="Evet") return "Bu araştırma sağlık alanı dışındaki öğrencilerle yürütülmektedir. İlginiz için teşekkür ederiz.";
       return null;}},
   B:{sec:"Sosyodemografik bilgiler", title:"Sosyodemografik bilgiler", questions:[
