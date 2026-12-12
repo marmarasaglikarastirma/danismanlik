@@ -277,14 +277,13 @@ function followupReply(key, stage){
 }
 
 const CONSENT = [
- "Marmara Üniversitesi Tıp Fakültesi Halk Sağlığı Anabilim Dalı bünyesinde yürütülen “Dijital Sağlık Danışmanlığında Danışmanlık Kaynağı ve Yakınma Türünün Profesyonel Sağlık Hizmetine Başvurma Kararlarıyla İlişkisi” başlıklı araştırmaya davet edilmektesiniz.",
- "Araştırmanın amacı, üniversite öğrencilerinin dijital sağlık danışmanlığı bilgilerini nasıl değerlendirdiklerini ve farklı sağlık yakınmaları karşısında nasıl karar verdiklerini incelemektir.",
- "Araştırma kapsamında bazı kişisel ve sağlıkla ilgili soruları yanıtlamanız, kısa ölçekleri doldurmanız ve iki kurgusal sağlık senaryosunda nasıl davranacağınızı belirtmeniz istenecektir. Araştırma yaklaşık 15–20 dakika sürecektir.",
- "Araştırma herhangi bir tıbbi müdahale içermemektedir. Cinsel sağlıkla ilgili bazı sorular rahatsızlık veya utanma hissi oluşturabilir. Senaryolarda sunulan bilgiler kişisel tıbbi öneri niteliğinde değildir.",
- "Katılım tamamen gönüllüdür. Dilediğiniz zaman gerekçe göstermeden araştırmadan ayrılabilirsiniz. Katılım kararınız akademik değerlendirmenizi veya sağlık hizmetlerinden yararlanmanızı etkilemeyecektir.",
- "Yanıtlarınız kimlik bilgilerinizle ilişkilendirilmeksizin güvenli biçimde saklanacak ve yalnızca bilimsel amaçlarla kullanılacaktır. Araştırmanın bilimsel geçerliliğini korumak amacıyla bazı ayrıntılar uygulama sonunda açıklanacaktır.",
- "Araştırmaya katılım karşılığında herhangi bir ücret talep edilmeyecek veya ödeme yapılmayacaktır.",
- "İletişim: Prof. Dr. Seyhan Hıdıroğlu, Marmara Üniversitesi Tıp Fakültesi Halk Sağlığı Anabilim Dalı, Tel: (0216) 421 22 22."
+ "Bu araştırmanın amacı, üniversite öğrencilerinin dijital sağlık danışmanlığını nasıl değerlendirdiklerini ve farklı sağlık yakınmaları karşısında nasıl karar verdiklerini incelemektir.",
+ "Yaklaşık 15–20 dakika sürecek araştırmada bazı soruları yanıtlamanız ve iki kurgusal sağlık senaryosunda nasıl davranacağınızı belirtmeniz istenecektir.",
+ "Araştırma tıbbi müdahale içermemektedir. Bazı sorular rahatsızlık veya utanma hissi oluşturabilir. Sunulan bilgiler kişisel tıbbi öneri niteliğinde değildir.",
+ "Katılım gönüllüdür. Dilediğiniz zaman gerekçe göstermeden ayrılabilirsiniz. Katılım kararınız akademik değerlendirmenizi veya sağlık hizmetlerinden yararlanmanızı etkilemeyecektir. Yanıtlarınız kimlik bilgilerinizle ilişkilendirilmeksizin saklanacak ve yalnızca bilimsel amaçlarla kullanılacaktır. Araştırmanın bazı ayrıntıları uygulama sonunda açıklanacaktır.",
+ "Katılım için ücret alınmayacak veya ödeme yapılmayacaktır.",
+ "Etik kurul onayı: Marmara Üniversitesi Klinik Araştırmalar Etik Kurulu, 24.11.2026, karar no: 09.2026.26-0946.",
+ "İletişim: Prof. Dr. Seyhan Hıdıroğlu, Marmara Üniversitesi Tıp Fakültesi Halk Sağlığı Anabilim Dalı, (0216) 421 22 22."
 ];
 const DEBRIEF = [
  "Araştırmamıza katıldığınız için teşekkür ederiz.",
@@ -313,7 +312,7 @@ function gForm(key){
 
 const SCREENS = {
   A1:{sec:"Onam", title:"Bilgilendirilmiş gönüllü olur",
-    intro:"Bu araştırmada üniversite öğrencilerinin dijital sağlık danışmanlığını nasıl değerlendirdikleri ve kurgusal sağlık sorunları karşısında nasıl kararlar verdikleri incelenmektedir. Araştırma Marmara Üniversitesi Klinik Araştırmalar Etik Kurulu, 24.11.2026 tarih, 09.2026.26-0946 karar no onayıyla yürütülmektedir.",
+    intro:"Marmara Üniversitesi Tıp Fakültesi Halk Sağlığı Anabilim Dalı bünyesinde, öğretim üyeleri ve tıp fakültesi üçüncü sınıf öğrencileri tarafından yürütülen “Dijital Sağlık Danışmanlığında Danışmanlık Kaynağı ve Yakınma Türünün Profesyonel Sağlık Hizmetine Başvurma Kararlarıyla İlişkisi” başlıklı araştırmaya davet edilmektesiniz.",
     html:'<div class="consent" tabindex="0">'+CONSENT.map(p=>"<p>"+p+"</p>").join("")+"</div>",
     questions:[{id:"A1", type:"radio", label:"Kararınız", options:[
       {v:"kabul",l:"Bilgilendirme metnini okudum, 18 yaşından büyüğüm ve araştırmaya katılmayı kabul ediyorum."},
